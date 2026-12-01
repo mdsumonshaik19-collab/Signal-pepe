@@ -1,0 +1,2142 @@
+<!doctype html>
+<html lang="bn" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BTC &amp; PEPE SMART SIGNAL — ক্রিপ্টো মার্কেট বিশ্লেষণ ড্যাশবোর্ড</title>
+    <meta
+      name="description"
+      content="Binance Public API ভিত্তিক রিয়েল-টাইম BTCUSDT ও 1000PEPEUSDT ট্রেডিং বিশ্লেষণ, ক্যান্ডেলস্টিক চার্ট, ইন্ডিকেটর এবং লাভ-ক্ষতি ক্যালকুলেটর।"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+    <style>
+      :root {
+        --bg: #0b0f17;
+        --surface: #0f1623;
+        --surface-alt: #0c121d;
+        --border: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --emerald: #10b981;
+        --rose: #ef4444;
+        --amber: #f59e0b;
+        --sky: #38bdf8;
+        --violet: #a78bfa;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        color-scheme: dark;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Hind Siliguri", "Outfit", system-ui, -apple-system, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        padding-bottom: 72px;
+      }
+
+      .mono-num {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .text-emerald { color: #34d399; }
+      .text-rose { color: #fb7185; }
+      .text-amber { color: #fbbf24; }
+      .text-sky { color: #7dd3fc; }
+
+      /* টপবার */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(11, 15, 23, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .brand {
+        font-family: "Outfit", "Hind Siliguri", sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+        color: #f8fafc;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .desktop-nav {
+        display: none;
+        gap: 22px;
+      }
+
+      .nav-link {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #cbd5e1;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 6px 0;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .nav-link.active {
+        color: #fbbf24;
+        border-bottom-color: #fbbf24;
+      }
+
+      /* বাটন */
+      button {
+        font-family: inherit;
+      }
+
+      .btn-primary,
+      .btn-secondary,
+      .btn-outline,
+      .btn-amber-outline,
+      .btn-danger {
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        border: 1px solid transparent;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+      }
+
+      .btn-primary {
+        background: var(--amber);
+        color: #090d16;
+      }
+      .btn-primary:hover { background: #fbbf24; }
+
+      .btn-secondary {
+        background: #1e293b;
+        border-color: #334155;
+        color: var(--text);
+      }
+      .btn-secondary:hover { background: #334155; }
+
+      .btn-outline {
+        background: var(--bg);
+        border-color: #334155;
+        color: #e2e8f0;
+      }
+
+      .btn-amber-outline {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.35);
+        color: #fcd34d;
+      }
+
+      .btn-danger {
+        background: var(--rose);
+        color: #090d16;
+      }
+
+      .full-width { width: 100%; min-height: 44px; font-size: 14px; }
+
+      /* মেইন লেআউট */
+      .main-content {
+        padding-top: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .dashboard-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+      }
+
+      /* কয়েন সুইচার */
+      .coin-switcher {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .coin-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        color: var(--text);
+        cursor: pointer;
+        min-height: 68px;
+      }
+
+      .coin-card.active {
+        border-color: rgba(245, 158, 11, 0.65);
+        background: #131b2b;
+      }
+
+      .coin-title {
+        font-family: "Outfit", "Hind Siliguri", sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+      }
+
+      .active-tag { font-size: 12px; color: #fcd34d; font-weight: 500; }
+      .coin-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .coin-price-box { text-align: right; }
+      .quick-price { font-size: 15px; font-weight: 700; }
+      .quick-change { font-size: 12px; margin-top: 2px; }
+
+      /* এরর ও লোডিং */
+      .error-box {
+        background: rgba(127, 29, 29, 0.28);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        border-radius: 16px;
+        padding: 24px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .error-box h2 { font-size: 18px; color: #fecdd3; }
+      .error-box p { font-size: 14px; color: #fda4af; max-width: 560px; }
+
+      .loading-box { display: flex; flex-direction: column; gap: 16px; }
+      .skeleton {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        animation: pulse 1.4s infinite ease-in-out;
+      }
+      .skeleton-hero { height: 160px; }
+      .skeleton-chart { height: 420px; }
+      @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+      /* রিস্ক ব্যানার */
+      .risk-banner {
+        border-radius: 16px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .risk-banner.weak {
+        background: rgba(120, 53, 15, 0.28);
+        border-color: rgba(245, 158, 11, 0.5);
+      }
+
+      .risk-banner.high {
+        background: rgba(127, 29, 29, 0.32);
+        border-color: rgba(239, 68, 68, 0.55);
+      }
+
+      .risk-banner h3 { font-size: 15px; font-weight: 700; }
+      .risk-banner p { font-size: 13px; color: #e2e8f0; }
+      .risk-reasons { list-style: disc; padding-left: 18px; font-size: 12px; color: #cbd5e1; }
+
+      /* হিরো প্যানেল */
+      .hero-panel { padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+      .hero-top {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .meta-line { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+      .hero-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 4px; }
+      .hero-title-row h1 { font-family: "Outfit", "Hind Siliguri", sans-serif; font-size: 22px; font-weight: 700; }
+      .spot-ref { font-size: 12px; color: #cbd5e1; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .kpi-main { grid-column: span 2; }
+      .kpi-label { font-size: 12px; color: var(--muted); }
+      .kpi-price { font-size: 28px; font-weight: 700; margin-top: 2px; }
+      .kpi-diff { font-size: 12px; font-weight: 600; margin-top: 2px; }
+      .kpi-val { font-size: 16px; font-weight: 600; margin-top: 2px; }
+      .kpi-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+      /* চার্ট ও সিগন্যাল ওয়ার্কস্পেস */
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .chart-panel { overflow: hidden; }
+
+      .chart-header {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .chart-title-group h2 { font-size: 15px; font-weight: 600; }
+      .ohlc-readout { font-size: 11px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+      .tf-group {
+        display: flex;
+        gap: 4px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px;
+        overflow-x: auto;
+      }
+
+      .tf-btn {
+        min-height: 34px;
+        padding: 6px 10px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #cbd5e1;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tf-btn.active {
+        background: var(--amber);
+        color: #090d16;
+        font-weight: 700;
+      }
+
+      .overlay-bar {
+        background: var(--surface-alt);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .ema-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+
+      .chip {
+        min-height: 32px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .chip.active-sky { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
+      .chip.active-amber { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #fcd34d; }
+      .chip.active-violet { border-color: rgba(167, 139, 250, 0.45); background: rgba(167, 139, 250, 0.12); color: #c4b5fd; }
+      .chip.active-emerald { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); color: #6ee7b7; }
+
+      .main-chart { width: 100%; height: 340px; }
+      .sub-chart { width: 100%; height: 130px; }
+
+      .osc-bar {
+        background: var(--surface-alt);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .osc-tabs { display: flex; gap: 6px; }
+      .osc-btn {
+        min-height: 30px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .osc-btn.active { background: #1e293b; border-color: #334155; color: #7dd3fc; }
+      .osc-hint { font-size: 11px; color: var(--muted); display: none; }
+
+      /* সিগন্যাল প্যানেল */
+      .signal-panel { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+      .signal-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+      .verdict-box {
+        border-radius: 14px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid;
+      }
+
+      .verdict-box.buy { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+      .verdict-box.sell { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); color: #fda4af; }
+      .verdict-box.wait { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+
+      .verdict-code { font-family: "Outfit", sans-serif; font-size: 26px; font-weight: 700; line-height: 1; }
+      .verdict-label { font-size: 13px; margin-top: 4px; }
+      .confidence-box { text-align: right; }
+      .conf-title { font-size: 11px; opacity: 0.85; }
+      .conf-val { font-size: 20px; font-weight: 700; }
+
+      .conf-bar-track { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+      .conf-bar-fill { height: 100%; width: 50%; background: var(--amber); transition: width 0.25s ease; }
+
+      .disclaimer-text { font-size: 12px; color: var(--muted); }
+
+      .signal-summary { border-top: 1px solid var(--border); padding-top: 12px; }
+      .signal-summary h3 { font-size: 14px; font-weight: 600; }
+      .signal-summary p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+
+      .levels-section { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+      .levels-header { display: flex; justify-content: space-between; align-items: center; }
+      .levels-header h3 { font-size: 14px; font-weight: 600; }
+      .levels-header span { font-size: 12px; color: var(--muted); }
+
+      .levels-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .level-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .lvl-name { font-size: 11px; color: var(--muted); }
+      .level-card strong { font-size: 13px; }
+      .level-card small { font-size: 11px; color: var(--muted); }
+
+      .guidance-box {
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .guidance-title { font-size: 12px; font-weight: 700; color: #fcd34d; margin-bottom: 4px; }
+      .guidance-box p { font-size: 12px; color: #cbd5e1; }
+
+      /* নিয়ম ও ইন্ডিকেটর বিশ্লেষণ */
+      .rules-panel, .calc-panel { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+      .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .section-head h2 { font-size: 17px; font-weight: 600; }
+      .section-head p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+      .score-line { font-size: 13px; color: #cbd5e1; }
+
+      .factors-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      .factor-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .factor-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .factor-top h3 { font-size: 14px; }
+      .factor-badge { font-size: 11px; padding: 2px 8px; border-radius: 6px; border: 1px solid; }
+      .factor-badge.bullish { color: #34d399; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
+      .factor-badge.bearish { color: #fb7185; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1); }
+      .factor-badge.neutral { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+      .factor-vals { display: flex; justify-content: space-between; font-size: 13px; }
+      .factor-reason { font-size: 12px; color: #cbd5e1; border-top: 1px solid var(--border); padding-top: 8px; }
+
+      .rules-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+      .rules-box h3 { font-size: 14px; margin-bottom: 10px; }
+      .rules-grid { display: grid; grid-template-columns: 1fr; gap: 10px; font-size: 12px; color: #cbd5e1; }
+      .rule-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+      .rule-card p { margin-top: 4px; }
+
+      /* ক্যালকুলেটর */
+      .calc-quick-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+      .calc-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      .calc-coin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+      .calc-label-inline { font-size: 12px; color: var(--muted); }
+      .input-pair { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+      .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #cbd5e1; }
+      .field input {
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid #334155;
+        background: var(--bg);
+        color: var(--text);
+        padding: 8px 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+      }
+      .field input:focus { outline: none; border-color: var(--amber); }
+
+      .fee-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+      .preset-btn {
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .preset-btn.active { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; background: rgba(245, 158, 11, 0.1); }
+
+      .calc-results {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .calc-net-label { font-size: 12px; color: var(--muted); }
+      .calc-net-row { display: flex; align-items: baseline; gap: 10px; }
+      .net-usd { font-size: 26px; font-weight: 700; }
+      .net-pct { font-size: 14px; font-weight: 600; }
+      .calc-rows { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+      .calc-rows > div { display: flex; justify-content: space-between; gap: 8px; }
+      .calc-rows span { color: var(--muted); }
+      .calc-divider { border-top: 1px solid var(--border); padding-top: 8px; }
+
+      /* ফুটার ও মোবাইল বটম নেভ */
+      .footer-note {
+        background: rgba(15, 22, 35, 0.7);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .footer-note strong { color: #e2e8f0; }
+
+      .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        height: 54px;
+        background: rgba(11, 15, 23, 0.96);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .mob-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .mob-btn.active { color: #fbbf24; }
+
+      /* রেসপন্সিভ (ট্যাবলেট ও ডেস্কটপ) */
+      @media (min-width: 640px) {
+        .coin-switcher { grid-template-columns: repeat(2, 1fr); }
+        .hero-top { flex-direction: row; align-items: center; justify-content: space-between; }
+        .chart-header { flex-direction: row; align-items: center; justify-content: space-between; }
+        .section-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+        .input-pair { grid-template-columns: repeat(2, 1fr); }
+        .osc-hint { display: inline; }
+      }
+
+      @media (min-width: 768px) {
+        body { padding-bottom: 32px; }
+        .desktop-nav { display: flex; }
+        .mobile-bottom-nav { display: none; }
+        .factors-grid { grid-template-columns: repeat(2, 1fr); }
+        .rules-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid { grid-template-columns: repeat(5, 1fr); }
+        .kpi-main { grid-column: span 1; }
+        .kpi-item { border-left: 1px solid var(--border); padding-left: 14px; }
+        .workspace-grid { grid-template-columns: 8fr 4fr; }
+        .factors-grid { grid-template-columns: repeat(3, 1fr); }
+        .calc-grid { grid-template-columns: 7fr 5fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner container">
+        <a href="#top" class="brand">BTC &amp; PEPE SMART SIGNAL</a>
+
+        <nav class="desktop-nav" aria-label="প্রধান নেভিগেশন">
+          <button type="button" class="nav-link active" data-coin-tab="BTCUSDT">BTC ড্যাশবোর্ড</button>
+          <button type="button" class="nav-link" data-coin-tab="1000PEPEUSDT">PEPE ড্যাশবোর্ড</button>
+          <button type="button" class="nav-link" data-scroll-target="calculator-section">লাভ-ক্ষতি হিসাব</button>
+          <button type="button" class="nav-link" data-scroll-target="rules-section">সিগন্যাল নিয়ম</button>
+        </nav>
+
+        <button type="button" id="top-refresh-btn" class="btn-secondary">
+          <span id="top-refresh-text">রিফ্রেশ করুন</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top" class="container main-content">
+      <!-- কয়েন ড্যাশবোর্ড সুইচার -->
+      <section class="coin-switcher" aria-label="কয়েন ড্যাশবোর্ড নির্বাচন">
+        <button type="button" id="card-btc" class="coin-card active" data-coin-switch="BTCUSDT">
+          <div>
+            <div class="coin-title">Bitcoin (BTCUSDT) <span class="active-tag" id="btc-active-tag">· সক্রিয়</span></div>
+            <div class="coin-sub">Binance Spot মার্কেট বিশ্লেষণ ও সিগন্যাল</div>
+          </div>
+          <div class="coin-price-box mono-num">
+            <div id="quick-btc-price" class="quick-price">--</div>
+            <div id="quick-btc-change" class="quick-change">--</div>
+          </div>
+        </button>
+
+        <button type="button" id="card-pepe" class="coin-card" data-coin-switch="1000PEPEUSDT">
+          <div>
+            <div class="coin-title">PEPE (1000PEPEUSDT) <span class="active-tag" id="pepe-active-tag"></span></div>
+            <div class="coin-sub">Spot PEPE ও BTC ঝুঁকি সতর্কবার্তা</div>
+          </div>
+          <div class="coin-price-box mono-num">
+            <div id="quick-pepe-price" class="quick-price">--</div>
+            <div id="quick-pepe-change" class="quick-change">--</div>
+          </div>
+        </button>
+      </section>
+
+      <!-- ত্রুটি বার্তা (API ব্যর্থ হলে দেখাবে, পুরোনো ডেটা দেখাবে না) -->
+      <section id="error-box" class="error-box hidden" role="alert">
+        <h2>লাইভ মার্কেট ডেটা পাওয়া যায়নি</h2>
+        <p id="error-message">Binance Public API-এর সাথে সংযোগ করা যাচ্ছে না।</p>
+        <button type="button" id="error-retry-btn" class="btn-danger">পুনরায় চেষ্টা করুন</button>
+      </section>
+
+      <!-- লোডিং অবস্থা -->
+      <section id="loading-box" class="loading-box">
+        <div class="skeleton skeleton-hero"></div>
+        <div class="skeleton skeleton-chart"></div>
+      </section>
+
+      <!-- লাইভ ড্যাশবোর্ড কন্টেন্ট -->
+      <div id="dashboard-content" class="dashboard-stack hidden">
+        <!-- বিটকয়েন দুর্বল হলে PEPE রিস্ক ওয়ার্নিং -->
+        <section id="btc-risk-banner" class="risk-banner hidden" role="alert"></section>
+
+        <!-- লাইভ মার্কেট ডেটা ও হিরো -->
+        <section class="panel hero-panel">
+          <div class="hero-top">
+            <div>
+              <div class="meta-line">
+                <span id="hero-market-tag">Binance Spot মার্কেট</span>
+                <span>·</span>
+                <span id="hero-updated-at">সর্বশেষ আপডেট: --</span>
+              </div>
+              <div class="hero-title-row">
+                <h1 id="hero-coin-title">Bitcoin (BTCUSDT)</h1>
+                <span id="hero-spot-pepe-ref" class="spot-ref mono-num hidden"></span>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" id="auto-refresh-btn" class="btn-outline mono-num">
+                অটো আপডেট (12s)
+              </button>
+              <button type="button" id="hero-refresh-btn" class="btn-primary">
+                এখনই রিফ্রেশ
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-main">
+              <div class="kpi-label">লাইভ দাম (USDT)</div>
+              <div id="kpi-price" class="kpi-price mono-num">--</div>
+              <div id="kpi-price-diff" class="kpi-diff mono-num">--</div>
+            </div>
+
+            <div class="kpi-item">
+              <div class="kpi-label">২৪ ঘণ্টা পরিবর্তন</div>
+              <div id="kpi-change-pct" class="kpi-val mono-num">--</div>
+              <div id="kpi-change-note" class="kpi-note">--</div>
+            </div>
+
+            <div class="kpi-item">
+              <div class="kpi-label">২৪ ঘণ্টা সর্বোচ্চ (High)</div>
+              <div id="kpi-high" class="kpi-val mono-num">--</div>
+              <div class="kpi-note">সর্বোচ্চ স্পর্শ</div>
+            </div>
+
+            <div class="kpi-item">
+              <div class="kpi-label">২৪ ঘণ্টা সর্বনিম্ন (Low)</div>
+              <div id="kpi-low" class="kpi-val mono-num">--</div>
+              <div class="kpi-note">সর্বনিম্ন স্পর্শ</div>
+            </div>
+
+            <div class="kpi-item">
+              <div class="kpi-label">২৪ ঘণ্টা ভলিউম (USDT)</div>
+              <div id="kpi-volume" class="kpi-val mono-num">--</div>
+              <div id="kpi-coin-volume" class="kpi-note mono-num">--</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- চার্ট ও সিগন্যাল প্যানেল -->
+        <div class="workspace-grid">
+          <!-- ক্যান্ডেলস্টিক চার্ট -->
+          <section class="panel chart-panel">
+            <div class="chart-header">
+              <div class="chart-title-group">
+                <h2 id="chart-title">ক্যান্ডেলস্টিক চার্ট (১৫ মিনিট)</h2>
+                <div id="ohlc-readout" class="ohlc-readout mono-num"></div>
+              </div>
+
+              <div class="tf-group" role="group" aria-label="টাইমফ্রেম নির্বাচন">
+                <button type="button" class="tf-btn" data-tf="1m">১ মিনিট</button>
+                <button type="button" class="tf-btn" data-tf="5m">৫ মিনিট</button>
+                <button type="button" class="tf-btn active" data-tf="15m">১৫ মিনিট</button>
+                <button type="button" class="tf-btn" data-tf="1h">১ ঘণ্টা</button>
+                <button type="button" class="tf-btn" data-tf="4h">৪ ঘণ্টা</button>
+              </div>
+            </div>
+
+            <div class="overlay-bar">
+              <div class="ema-toggles">
+                <button type="button" id="toggle-ema9" class="chip active-sky mono-num">EMA 9: --</button>
+                <button type="button" id="toggle-ema20" class="chip active-amber mono-num">EMA 20: --</button>
+                <button type="button" id="toggle-ema50" class="chip active-violet mono-num">EMA 50: --</button>
+              </div>
+              <button type="button" id="toggle-levels" class="chip active-emerald">সাপোর্ট / TP / SL চালু</button>
+            </div>
+
+            <div id="main-chart-container" class="main-chart"></div>
+
+            <div class="osc-bar">
+              <div class="osc-tabs">
+                <button type="button" id="tab-rsi" class="osc-btn active">RSI (14): --</button>
+                <button type="button" id="tab-macd" class="osc-btn">MACD (12, 26, 9)</button>
+              </div>
+              <span id="osc-hint" class="osc-hint">৩০-এর নিচে Oversold · ৭০-এর উপরে Overbought</span>
+            </div>
+            <div id="sub-chart-container" class="sub-chart"></div>
+          </section>
+
+          <!-- সিগন্যাল ও ট্রেড লেভেল -->
+          <aside class="panel signal-panel">
+            <div class="signal-meta">
+              <span id="signal-pair-label">মার্কেট সিগন্যাল</span>
+              <span>শুধুমাত্র পরামর্শ</span>
+            </div>
+
+            <div id="signal-verdict-box" class="verdict-box wait">
+              <div>
+                <div id="signal-code" class="verdict-code">WAIT</div>
+                <div id="signal-label-bn" class="verdict-label">অপেক্ষা করুন</div>
+              </div>
+              <div class="confidence-box">
+                <div class="conf-title">Confidence</div>
+                <div id="signal-confidence" class="conf-val mono-num">--%</div>
+              </div>
+            </div>
+
+            <div class="conf-bar-track">
+              <div id="signal-confidence-bar" class="conf-bar-fill"></div>
+            </div>
+            <p class="disclaimer-text">
+              Confidence Score শুধুমাত্র ইন্ডিকেটরগুলোর সমন্বিত সামঞ্জস্য; এটি কখনোই নিশ্চিত লাভের গ্যারান্টি নয়।
+            </p>
+
+            <div class="signal-summary">
+              <h3 id="signal-headline">--</h3>
+              <p id="signal-summary-text">--</p>
+            </div>
+
+            <div class="levels-section">
+              <div class="levels-header">
+                <h3>সম্ভাব্য ট্রেড লেভেল</h3>
+                <span id="level-rr" class="mono-num">R:R --</span>
+              </div>
+
+              <div class="levels-grid">
+                <div class="level-card">
+                  <span class="lvl-name">সম্ভাব্য Entry Price</span>
+                  <strong id="lvl-entry" class="mono-num">--</strong>
+                  <small id="lvl-entry-zone" class="mono-num">--</small>
+                </div>
+                <div class="level-card">
+                  <span class="lvl-name">Stop Loss (ঝুঁকি সীমা)</span>
+                  <strong id="lvl-sl" class="mono-num text-rose">--</strong>
+                  <small id="lvl-sl-pct" class="mono-num text-rose">--</small>
+                </div>
+                <div class="level-card">
+                  <span class="lvl-name">Take Profit 1</span>
+                  <strong id="lvl-tp1" class="mono-num text-emerald">--</strong>
+                  <small id="lvl-tp1-pct" class="mono-num text-emerald">--</small>
+                </div>
+                <div class="level-card">
+                  <span class="lvl-name">Take Profit 2</span>
+                  <strong id="lvl-tp2" class="mono-num text-emerald">--</strong>
+                  <small id="lvl-tp2-pct" class="mono-num text-emerald">--</small>
+                </div>
+                <div class="level-card">
+                  <span class="lvl-name">Support (সাপোর্ট)</span>
+                  <strong id="lvl-support" class="mono-num text-sky">--</strong>
+                </div>
+                <div class="level-card">
+                  <span class="lvl-name">Resistance (রেজিস্ট্যান্স)</span>
+                  <strong id="lvl-resistance" class="mono-num text-amber">--</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="guidance-box">
+              <div class="guidance-title">কখন Buy করা তুলনামূলক ভালো হতে পারে?</div>
+              <p id="buy-guidance-text">--</p>
+            </div>
+
+            <button type="button" id="apply-to-calc-btn" class="btn-secondary full-width">
+              এই Entry ও TP দিয়ে লাভ-ক্ষতি হিসাব করুন
+            </button>
+          </aside>
+        </div>
+
+        <!-- ইন্ডিকেটর বিশ্লেষণ ও নিয়ম -->
+        <section id="rules-section" class="panel rules-panel">
+          <div class="section-head">
+            <div>
+              <h2>কোন কোন ইন্ডিকেটর কী সিগন্যাল দিয়েছে (বিস্তারিত বিশ্লেষণ)</h2>
+              <p>লাইভ Binance ক্যান্ডেল থেকে ৬টি টেকনিক্যাল ইন্ডিকেটর বিশ্লেষণ করে সিগন্যাল তৈরি করা হয়েছে।</p>
+            </div>
+            <div id="score-summary-line" class="score-line mono-num">মোট স্কোর: --</div>
+          </div>
+
+          <div id="factors-grid" class="factors-grid"></div>
+
+          <div class="rules-box">
+            <h3>BUY, SELL এবং WAIT সিগন্যাল তৈরির নিয়ম</h3>
+            <div class="rules-grid">
+              <div class="rule-card">
+                <strong class="text-emerald">১. BUY সিগন্যাল কখন দেখায়?</strong>
+                <p>মোট নেট স্কোর +28 বা তার বেশি হলে, কমপক্ষে ৩টি ইন্ডিকেটর পজিটিভ থাকলে এবং RSI ৭৪-এর নিচে থাকলে BUY দেখায়।</p>
+              </div>
+              <div class="rule-card">
+                <strong class="text-rose">২. SELL সিগন্যাল কখন দেখায়?</strong>
+                <p>মোট নেট স্কোর -28 বা তার কম হলে, কমপক্ষে ৩টি ইন্ডিকেটর নেগেটিভ থাকলে এবং RSI ২৬-এর উপরে থাকলে SELL দেখায়।</p>
+              </div>
+              <div class="rule-card">
+                <strong class="text-amber">৩. WAIT সিগন্যাল কখন দেখায়?</strong>
+                <p>ইন্ডিকেটর মিশ্র থাকলে, স্কোর -27 থেকে +27-এর মধ্যে থাকলে বা ভলিউম দুর্বল হলে ঝুঁকি এড়াতে WAIT দেখায়।</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- লাভ-ক্ষতি ক্যালকুলেটর -->
+      <section id="calculator-section" class="panel calc-panel">
+        <div class="section-head">
+          <div>
+            <h2>ট্রেড লাভ / ক্ষতি ক্যালকুলেটর (Binance চার্জসহ)</h2>
+            <p>Buy Price, Sell Price এবং ডলার অ্যামাউন্ট লিখলে আপনার কাস্টম Trading Fee বাদ দিয়ে নিট লাভ-ক্ষতি দেখাবে।</p>
+          </div>
+          <div class="calc-quick-btns">
+            <button type="button" id="fill-live-btn" class="btn-outline">বর্তমান দাম বসান</button>
+            <button type="button" id="fill-signal-btn" class="btn-amber-outline">সিগন্যাল Entry ও TP বসান</button>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-inputs">
+            <div class="calc-coin-row">
+              <span class="calc-label-inline">কয়েন:</span>
+              <button type="button" class="chip active-amber" data-calc-coin="BTCUSDT">BTCUSDT</button>
+              <button type="button" class="chip" data-calc-coin="1000PEPEUSDT">1000PEPEUSDT</button>
+              <button type="button" class="chip" data-calc-coin="PEPEUSDT">PEPEUSDT (Spot)</button>
+            </div>
+
+            <div class="input-pair">
+              <label class="field">
+                <span>Buy Price (কেনার দাম — $)</span>
+                <input type="number" step="any" min="0" id="calc-buy" placeholder="60500" />
+              </label>
+
+              <label class="field">
+                <span>Sell Price (বিক্রির দাম — $)</span>
+                <input type="number" step="any" min="0" id="calc-sell" placeholder="62500" />
+              </label>
+
+              <label class="field">
+                <span>Dollar Amount (বিনিয়োগ — USDT)</span>
+                <input type="number" step="any" min="0" id="calc-amount" value="100" />
+              </label>
+
+              <div class="field">
+                <label for="calc-fee">Binance Trading Fee (%) — প্রতি ট্রেডে</label>
+                <input type="number" step="0.005" min="0" max="5" id="calc-fee" value="0.10" />
+                <div class="fee-presets">
+                  <button type="button" class="preset-btn" data-fee="0.10">0.10% (সাধারণ)</button>
+                  <button type="button" class="preset-btn" data-fee="0.075">0.075% (BNB)</button>
+                  <button type="button" class="preset-btn" data-fee="0.00">0.00% (জিরো ফি)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-results">
+            <div class="calc-net-label">চার্জ বাদে আনুমানিক নিট লাভ / ক্ষতি</div>
+            <div class="calc-net-row mono-num">
+              <span id="res-net-usd" class="net-usd">--</span>
+              <span id="res-net-pct" class="net-pct">--</span>
+            </div>
+
+            <div class="calc-rows">
+              <div><span>প্রাপ্ত কয়েন পরিমাণ</span><strong id="res-qty" class="mono-num">--</strong></div>
+              <div><span>Buy চার্জ</span><strong id="res-buy-fee" class="mono-num">--</strong></div>
+              <div><span>Sell চার্জ</span><strong id="res-sell-fee" class="mono-num">--</strong></div>
+              <div><span>মোট Binance ফি</span><strong id="res-total-fee" class="mono-num text-amber">--</strong></div>
+              <div class="calc-divider"><span>হাতে মোট ফেরত</span><strong id="res-return" class="mono-num">--</strong></div>
+              <div><span>ব্রেক-ইভেন দাম (লসহীন বিক্রি)</span><strong id="res-breakeven" class="mono-num text-sky">--</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- অটো-ট্রেড সতর্কতা -->
+      <footer class="footer-note">
+        <strong>নিরাপদ বিশ্লেষণ মোড (কোনো অটো-ট্রেড নয়):</strong>
+        এই অ্যাপটি Binance Public API থেকে লাইভ ডেটা নিয়ে শুধুমাত্র বিশ্লেষণ ও পরামর্শ দেয়। আপনার Binance অ্যাকাউন্টের সাথে কোনো API Key সংযুক্ত নয় এবং স্বয়ংক্রিয়ভাবে কোনো ট্রেড করে না।
+      </footer>
+    </main>
+
+    <!-- মোবাইল নিচের ন্যাভিগেশন -->
+    <nav class="mobile-bottom-nav" aria-label="মোবাইল নেভিগেশন">
+      <button type="button" class="mob-btn active" data-coin-tab="BTCUSDT">BTC চার্ট</button>
+      <button type="button" class="mob-btn" data-coin-tab="1000PEPEUSDT">PEPE চার্ট</button>
+      <button type="button" class="mob-btn" data-scroll-target="calculator-section">ক্যালকুলেটর</button>
+      <button type="button" class="mob-btn" data-scroll-target="rules-section">নিয়ম</button>
+    </nav>
+
+    <script>
+      (() => {
+        'use strict';
+
+        const SPOT_BASES = [
+          'https://data-api.binance.vision',
+          'https://api.binance.com',
+          'https://api1.binance.com',
+          'https://api3.binance.com',
+        ];
+
+        const AUTO_REFRESH_SECONDS = 12;
+        const FEE_STORAGE_KEY = 'btc_pepe_smart_signal_fee_pct';
+
+        const state = {
+          activeCoin: 'BTCUSDT',
+          timeframe: '15m',
+          autoRefresh: true,
+          secondsLeft: AUTO_REFRESH_SECONDS,
+          oscTab: 'rsi',
+          showEma9: true,
+          showEma20: true,
+          showEma50: true,
+          showLevels: true,
+          calcCoin: 'BTCUSDT',
+          market: null,
+          analysis: null,
+          btcRisk: null,
+          requestSeq: 0,
+        };
+
+        let mainChart = null;
+        let candleSeries = null;
+        let volumeSeries = null;
+        let ema9Series = null;
+        let ema20Series = null;
+        let ema50Series = null;
+        let priceLines = [];
+        let subChart = null;
+        let chartViewKey = '';
+
+        const $ = (id) => document.getElementById(id);
+
+        const TF_NAMES_BN = {
+          '1m': '১ মিনিট',
+          '5m': '৫ মিনিট',
+          '15m': '১৫ মিনিট',
+          '1h': '১ ঘণ্টা',
+          '4h': '৪ ঘণ্টা',
+        };
+
+        function formatPrice(val, symbol) {
+          if (!Number.isFinite(val)) return '--';
+          if (symbol === 'BTCUSDT') {
+            return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          }
+          if (symbol === 'PEPEUSDT') return val.toFixed(8);
+          if (val >= 1) return val.toFixed(4);
+          return val.toFixed(7);
+        }
+
+        function formatSignedPct(pct) {
+          if (!Number.isFinite(pct)) return '--';
+          return `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
+        }
+
+        function formatUsd(val) {
+          if (!Number.isFinite(val)) return '--';
+          const sign = val < 0 ? '-' : '';
+          return `${sign}$${Math.abs(val).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`;
+        }
+
+        function formatCompactUsd(val) {
+          if (!Number.isFinite(val)) return '--';
+          const abs = Math.abs(val);
+          if (abs >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
+          if (abs >= 1e6) return `$${(val / 1e6).toFixed(2)}M`;
+          if (abs >= 1e3) return `$${(val / 1e3).toFixed(2)}K`;
+          return `$${val.toFixed(2)}`;
+        }
+
+        function formatTimeBn(ms) {
+          try {
+            return new Date(ms).toLocaleTimeString('bn-BD', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            });
+          } catch {
+            return new Date(ms).toLocaleTimeString();
+          }
+        }
+
+        async function fetchJsonWithFallback(paths) {
+          const errors = [];
+          for (const base of SPOT_BASES) {
+            for (const path of paths) {
+              const url = `${base}${path}`;
+              try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 7000);
+                const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+                clearTimeout(timer);
+                if (!res.ok) {
+                  errors.push(`${base}: HTTP ${res.status}`);
+                  continue;
+                }
+                return await res.json();
+              } catch (err) {
+                errors.push(`${base}: ${err.message || 'Network error'}`);
+              }
+            }
+          }
+          throw new Error(errors.join(' | '));
+        }
+
+        function normalizeTicker(raw, symbolOverride, multiplier = 1) {
+          return {
+            symbol: symbolOverride || raw.symbol,
+            lastPrice: Number(raw.lastPrice) * multiplier,
+            priceChange: Number(raw.priceChange) * multiplier,
+            priceChangePercent: Number(raw.priceChangePercent),
+            highPrice: Number(raw.highPrice) * multiplier,
+            lowPrice: Number(raw.lowPrice) * multiplier,
+            volume: Number(raw.volume) / multiplier,
+            quoteVolume: Number(raw.quoteVolume),
+          };
+        }
+
+        function normalizeKlines(raw, multiplier = 1) {
+          return raw.map((k) => ({
+            openTime: Number(k[0]),
+            open: Number(k[1]) * multiplier,
+            high: Number(k[2]) * multiplier,
+            low: Number(k[3]) * multiplier,
+            close: Number(k[4]) * multiplier,
+            volume: Number(k[5]) / multiplier,
+            takerBuyBaseVolume: Number(k[9]) / multiplier,
+          }));
+        }
+
+        async function fetchAllLiveMarketData(activeCoin, interval) {
+          const [btcTickerRaw, btcKlinesRaw, pepeTickerRaw, pepeKlinesRaw] = await Promise.all([
+            fetchJsonWithFallback([`/api/v3/ticker/24hr?symbol=BTCUSDT`]),
+            fetchJsonWithFallback([`/api/v3/klines?symbol=BTCUSDT&interval=${interval}&limit=250`]),
+            fetchJsonWithFallback([`/api/v3/ticker/24hr?symbol=PEPEUSDT`]),
+            fetchJsonWithFallback([`/api/v3/klines?symbol=PEPEUSDT&interval=${interval}&limit=250`]),
+          ]);
+
+          const btcTicker = normalizeTicker(btcTickerRaw, 'BTCUSDT', 1);
+          const btcKlines = normalizeKlines(btcKlinesRaw, 1);
+
+          const pepeSpotTicker = normalizeTicker(pepeTickerRaw, 'PEPEUSDT', 1);
+          const pepe1000Ticker = normalizeTicker(pepeTickerRaw, '1000PEPEUSDT', 1000);
+          const pepe1000Klines = normalizeKlines(pepeKlinesRaw, 1000);
+
+          if (
+            !Number.isFinite(btcTicker.lastPrice) ||
+            !Number.isFinite(pepe1000Ticker.lastPrice) ||
+            btcKlines.length < 60 ||
+            pepe1000Klines.length < 60
+          ) {
+            throw new Error('অসম্পূর্ণ মার্কেট ডেটা পাওয়া গেছে।');
+          }
+
+          return {
+            fetchedAt: Date.now(),
+            btcTicker,
+            btcKlines,
+            pepe1000Ticker,
+            pepe1000Klines,
+            pepeSpotTicker,
+            ticker: activeCoin === 'BTCUSDT' ? btcTicker : pepe1000Ticker,
+            klines: activeCoin === 'BTCUSDT' ? btcKlines : pepe1000Klines,
+          };
+        }
+
+        // ===== টেকনিক্যাল ইন্ডিকেটর হিসাব =====
+        function calcEMA(values, period) {
+          const res = new Array(values.length).fill(null);
+          if (values.length < period) return res;
+          let sum = 0;
+          for (let i = 0; i < period; i++) sum += values[i];
+          let prev = sum / period;
+          res[period - 1] = prev;
+          const k = 2 / (period + 1);
+          for (let i = period; i < values.length; i++) {
+            prev = (values[i] - prev) * k + prev;
+            res[i] = prev;
+          }
+          return res;
+        }
+
+        function calcRSI(closes, period = 14) {
+          const res = new Array(closes.length).fill(null);
+          if (closes.length <= period) return res;
+          let gainSum = 0;
+          let lossSum = 0;
+          for (let i = 1; i <= period; i++) {
+            const diff = closes[i] - closes[i - 1];
+            if (diff >= 0) gainSum += diff;
+            else lossSum += Math.abs(diff);
+          }
+          let avgGain = gainSum / period;
+          let avgLoss = lossSum / period;
+          res[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+
+          for (let i = period + 1; i < closes.length; i++) {
+            const diff = closes[i] - closes[i - 1];
+            avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+            avgLoss = (avgLoss * (period - 1) + (diff < 0 ? Math.abs(diff) : 0)) / period;
+            res[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
+          }
+          return res;
+        }
+
+        function calcMACD(candles) {
+          const closes = candles.map((c) => c.close);
+          const ema12 = calcEMA(closes, 12);
+          const ema26 = calcEMA(closes, 26);
+          const validVals = [];
+          const validIdx = [];
+
+          for (let i = 0; i < closes.length; i++) {
+            if (ema12[i] !== null && ema26[i] !== null) {
+              validVals.push(ema12[i] - ema26[i]);
+              validIdx.push(i);
+            }
+          }
+
+          const sigArr = calcEMA(validVals, 9);
+          const points = [];
+          for (let j = 0; j < validIdx.length; j++) {
+            if (sigArr[j] !== null) {
+              const cIdx = validIdx[j];
+              points.push({
+                time: Math.floor(candles[cIdx].openTime / 1000),
+                macd: validVals[j],
+                signal: sigArr[j],
+                histogram: validVals[j] - sigArr[j],
+              });
+            }
+          }
+
+          const last = points[points.length - 1] || { macd: 0, signal: 0, histogram: 0 };
+          const prev = points[points.length - 2] || last;
+          return {
+            points,
+            latest: {
+              macdLine: last.macd,
+              signalLine: last.signal,
+              histogram: last.histogram,
+              prevHistogram: prev.histogram,
+              prevMacd: prev.macd,
+              prevSignal: prev.signal,
+            },
+          };
+        }
+
+        function calcATR(candles, period = 14) {
+          if (candles.length < period + 1) return 0;
+          const trs = [];
+          for (let i = 1; i < candles.length; i++) {
+            const c = candles[i];
+            const p = candles[i - 1];
+            trs.push(Math.max(c.high - c.low, Math.abs(c.high - p.close), Math.abs(c.low - p.close)));
+          }
+          const recent = trs.slice(-period);
+          return recent.reduce((a, b) => a + b, 0) / recent.length;
+        }
+
+        function findSupportResistance(candles, price) {
+          const win = candles.slice(-72);
+          const lows = [];
+          const highs = [];
+          for (let i = 3; i < win.length - 3; i++) {
+            let isLow = true;
+            let isHigh = true;
+            for (let off = -3; off <= 3; off++) {
+              if (off === 0) continue;
+              if (win[i + off].low <= win[i].low) isLow = false;
+              if (win[i + off].high >= win[i].high) isHigh = false;
+            }
+            if (isLow && win[i].low < price * 0.999) lows.push(win[i].low);
+            if (isHigh && win[i].high > price * 1.001) highs.push(win[i].high);
+          }
+          const r24 = win.slice(-24);
+          const min24 = Math.min(...r24.map((c) => c.low));
+          const max24 = Math.max(...r24.map((c) => c.high));
+
+          lows.sort((a, b) => b - a);
+          highs.sort((a, b) => a - b);
+
+          return {
+            support: Math.min(lows[0] ?? min24, price * 0.996),
+            resistance: Math.max(highs[0] ?? max24, price * 1.004),
+          };
+        }
+
+        function analyzeSignal(candles, ticker, symbol, tf) {
+          const closes = candles.map((c) => c.close);
+          const ema9Arr = calcEMA(closes, 9);
+          const ema20Arr = calcEMA(closes, 20);
+          const ema50Arr = calcEMA(closes, 50);
+          const rsiArr = calcRSI(closes, 14);
+          const { points: macdPoints, latest: macd } = calcMACD(candles);
+
+          const toSeries = (arr) =>
+            arr
+              .map((v, i) => (v !== null ? { time: Math.floor(candles[i].openTime / 1000), value: v } : null))
+              .filter(Boolean);
+
+          const price = ticker.lastPrice || closes[closes.length - 1];
+          const ema9 = ema9Arr[ema9Arr.length - 1] ?? price;
+          const ema20 = ema20Arr[ema20Arr.length - 1] ?? price;
+          const ema50 = ema50Arr[ema50Arr.length - 1] ?? price;
+          const rsi14 = rsiArr[rsiArr.length - 1] ?? 50;
+          const prevRsi14 = rsiArr[rsiArr.length - 2] ?? rsi14;
+          const atr14 = calcATR(candles, 14) || price * 0.012;
+
+          const completed = candles.slice(0, -1);
+          const lastClosed = completed[completed.length - 1] || candles[candles.length - 1];
+          const volSlice = completed.slice(-21, -1);
+          const avgVol20 =
+            volSlice.length > 0 ? volSlice.reduce((s, c) => s + c.volume, 0) / volSlice.length : lastClosed.volume || 1;
+          const refVol = Math.max(candles[candles.length - 1].volume, lastClosed.volume);
+          const volRatio = avgVol20 > 0 ? refVol / avgVol20 : 1;
+          const takerBuyRatio = lastClosed.volume > 0 ? lastClosed.takerBuyBaseVolume / lastClosed.volume : 0.5;
+
+          const factors = [];
+
+          // 1. RSI
+          const rsiRising = rsi14 > prevRsi14;
+          let rsiScore = 0;
+          let rsiSent = 'neutral';
+          let rsiReason = 'RSI নিরপেক্ষ জোনে রয়েছে, স্পষ্ট দিকনির্দেশনা নেই।';
+          if (rsi14 <= 30) {
+            rsiScore = 20;
+            rsiSent = 'bullish';
+            rsiReason = 'RSI ৩০-এর নিচে (Oversold), দাম বাউন্স করার সম্ভাবনা থাকে।';
+          } else if (rsi14 <= 44 && rsiRising) {
+            rsiScore = 12;
+            rsiSent = 'bullish';
+            rsiReason = 'RSI নিচের জোন থেকে উপরের দিকে ঘুরছে।';
+          } else if (rsi14 >= 72) {
+            rsiScore = -18;
+            rsiSent = 'bearish';
+            rsiReason = 'RSI ৭২-এর উপরে (Overbought), প্রফিট-বুকিংয়ের ঝুঁকি রয়েছে।';
+          } else if (rsi14 > 54 && rsi14 < 70 && rsiRising) {
+            rsiScore = 10;
+            rsiSent = 'bullish';
+            rsiReason = 'RSI সুস্থ বুলিশ জোনে (৫৫–৭০) ঊর্ধ্বমুখী অবস্থায় আছে।';
+          } else if (rsi14 < 45 && !rsiRising) {
+            rsiScore = -12;
+            rsiSent = 'bearish';
+            rsiReason = 'RSI ৪৫-এর নিচে ও নিম্নমুখী, বিক্রির চাপ বেশি।';
+          }
+          factors.push({ nameBn: 'RSI (14)', valueText: rsi14.toFixed(1), sentiment: rsiSent, score: rsiScore, maxScore: 20, reasonBn: rsiReason });
+
+          // 2. EMA 9 & 20
+          let emaShortScore = 0;
+          let emaShortSent = 'neutral';
+          let emaShortReason = 'EMA 9 ও EMA 20 কাছাকাছি অবস্থান করছে।';
+          if (price > ema9 && ema9 > ema20) {
+            emaShortScore = 20;
+            emaShortSent = 'bullish';
+            emaShortReason = 'দাম EMA 9 ও EMA 20-এর উপরে; স্বল্পমেয়াদী বুলিশ ট্রেন্ড সক্রিয়।';
+          } else if (price < ema9 && ema9 < ema20) {
+            emaShortScore = -20;
+            emaShortSent = 'bearish';
+            emaShortReason = 'দাম EMA 9 ও EMA 20-এর নিচে; স্বল্পমেয়াদী বিয়ারিশ চাপ চলছে।';
+          } else if (price > ema9 && price < ema20) {
+            emaShortScore = 6;
+            emaShortReason = 'দাম EMA 9 ছাড়িয়েছে, তবে EMA 20 রেজিস্ট্যান্স হিসেবে আছে।';
+          } else if (price < ema9 && price > ema20) {
+            emaShortScore = -6;
+            emaShortReason = 'দাম EMA 9-এর নিচে, তবে EMA 20 সাপোর্টের উপরে আছে।';
+          }
+          factors.push({
+            nameBn: 'EMA 9 / EMA 20',
+            valueText: `${formatPrice(ema9, symbol)} / ${formatPrice(ema20, symbol)}`,
+            sentiment: emaShortSent,
+            score: emaShortScore,
+            maxScore: 20,
+            reasonBn: emaShortReason,
+          });
+
+          // 3. EMA 50
+          let ema50Score = 0;
+          let ema50Sent = 'neutral';
+          let ema50Reason = '';
+          if (price > ema50 && ema20 > ema50) {
+            ema50Score = 20;
+            ema50Sent = 'bullish';
+            ema50Reason = 'দাম ও EMA 20 উভয়ই EMA 50-এর উপরে; মূল ট্রেন্ড শক্তিশালী।';
+          } else if (price > ema50) {
+            ema50Score = 10;
+            ema50Sent = 'bullish';
+            ema50Reason = 'দাম EMA 50-এর উপরে উঠেছে।';
+          } else if (price < ema50 && ema20 < ema50) {
+            ema50Score = -20;
+            ema50Sent = 'bearish';
+            ema50Reason = 'দাম ও EMA 20 উভয়ই EMA 50-এর নিচে; মূল ট্রেন্ড দুর্বল।';
+          } else {
+            ema50Score = -10;
+            ema50Sent = 'bearish';
+            ema50Reason = 'দাম EMA 50-এর নিচে থাকায় বড় রেজিস্ট্যান্সের ঝুঁকি আছে।';
+          }
+          factors.push({
+            nameBn: 'EMA 50 ট্রেন্ড',
+            valueText: formatPrice(ema50, symbol),
+            sentiment: ema50Sent,
+            score: ema50Score,
+            maxScore: 20,
+            reasonBn: ema50Reason,
+          });
+
+          // 4. MACD
+          const bullCross = macd.prevMacd <= macd.prevSignal && macd.macdLine > macd.signalLine;
+          const bearCross = macd.prevMacd >= macd.prevSignal && macd.macdLine < macd.signalLine;
+          const histRising = macd.histogram > macd.prevHistogram;
+          let macdScore = 0;
+          let macdSent = 'neutral';
+          let macdReason = '';
+          if (bullCross) {
+            macdScore = 20;
+            macdSent = 'bullish';
+            macdReason = 'MACD লাইন সিগন্যাল লাইনকে উপরে ক্রস করেছে (বুলিশ ক্রসওভার)।';
+          } else if (bearCross) {
+            macdScore = -20;
+            macdSent = 'bearish';
+            macdReason = 'MACD লাইন সিগন্যাল লাইনকে নিচে ক্রস করেছে (বিয়ারিশ ক্রসওভার)।';
+          } else if (macd.macdLine > macd.signalLine && histRising) {
+            macdScore = 16;
+            macdSent = 'bullish';
+            macdReason = 'MACD সিগন্যালের উপরে এবং হিস্টোগ্রাম বাড়ছে।';
+          } else if (macd.macdLine < macd.signalLine && !histRising) {
+            macdScore = -16;
+            macdSent = 'bearish';
+            macdReason = 'MACD সিগন্যালের নিচে এবং নেগেটিভ মোমেন্টাম বাড়ছে।';
+          } else if (macd.macdLine > macd.signalLine) {
+            macdScore = 8;
+            macdSent = 'bullish';
+            macdReason = 'MACD পজিটিভ জোনে থাকলেও গতি কিছুটা ধীর।';
+          } else {
+            macdScore = -8;
+            macdSent = 'bearish';
+            macdReason = 'MACD এখনো সিগন্যাল লাইনের নিচে রয়েছে।';
+          }
+          factors.push({
+            nameBn: 'MACD (12, 26, 9)',
+            valueText: `${macd.histogram >= 0 ? '+' : ''}${symbol === 'BTCUSDT' ? macd.histogram.toFixed(2) : macd.histogram.toFixed(7)}`,
+            sentiment: macdSent,
+            score: macdScore,
+            maxScore: 20,
+            reasonBn: macdReason,
+          });
+
+          // 5. Volume
+          const isGreen = lastClosed.close >= lastClosed.open;
+          let volScore = 0;
+          let volSent = 'neutral';
+          let volReason = 'ভলিউম এবং ক্রেতা-বিক্রেতা অনুপাত প্রায় সমান।';
+          if (volRatio >= 1.25 && isGreen && takerBuyRatio >= 0.52) {
+            volScore = 10;
+            volSent = 'bullish';
+            volReason = `ভলিউম গড়ের ${volRatio.toFixed(1)}x এবং ক্রেতা চাপ শক্তিশালী।`;
+          } else if (volRatio >= 1.25 && !isGreen && takerBuyRatio <= 0.48) {
+            volScore = -10;
+            volSent = 'bearish';
+            volReason = `ভলিউম গড়ের ${volRatio.toFixed(1)}x এবং বিক্রেতা চাপ বেশি।`;
+          } else if (volRatio < 0.7) {
+            volReason = `ভলিউম কম (${volRatio.toFixed(1)}x); কম ভলিউমে বড় মুভমেন্ট অনিশ্চিত।`;
+          } else if (takerBuyRatio >= 0.55) {
+            volScore = 6;
+            volSent = 'bullish';
+            volReason = `ক্রেতাদের অংশগ্রহণ বেশি (${(takerBuyRatio * 100).toFixed(0)}% Buy)।`;
+          } else if (takerBuyRatio <= 0.45) {
+            volScore = -6;
+            volSent = 'bearish';
+            volReason = `বিক্রেতাদের অংশগ্রহণ বেশি (${((1 - takerBuyRatio) * 100).toFixed(0)}% Sell)।`;
+          }
+          factors.push({
+            nameBn: 'ভলিউম ও অর্ডার ফ্লো',
+            valueText: `${volRatio.toFixed(2)}x গড়`,
+            sentiment: volSent,
+            score: volScore,
+            maxScore: 10,
+            reasonBn: volReason,
+          });
+
+          // 6. Support / Resistance
+          const { support, resistance } = findSupportResistance(candles, price);
+          const range = Math.max(resistance - support, price * 0.005);
+          const posPct = (price - support) / range;
+          let srScore = 0;
+          let srSent = 'neutral';
+          let srReason = 'দাম সাপোর্ট ও রেজিস্ট্যান্সের মাঝামাঝি অবস্থানে রয়েছে।';
+          if (posPct <= 0.28) {
+            srScore = 10;
+            srSent = 'bullish';
+            srReason = 'দাম সাপোর্ট জোনের খুব কাছাকাছি রয়েছে; রিস্ক-রিওয়ার্ড ভালো।';
+          } else if (posPct >= 0.82) {
+            srScore = -10;
+            srSent = 'bearish';
+            srReason = 'দাম রেজিস্ট্যান্সের কাছাকাছি; ব্রেকআউট ছাড়া এখানে কেনা ঝুঁকিপূর্ণ।';
+          }
+          factors.push({
+            nameBn: 'সাপোর্ট-রেজিস্ট্যান্স',
+            valueText: `${((1 - posPct) * 100).toFixed(0)}% রেঞ্জ`,
+            sentiment: srSent,
+            score: srScore,
+            maxScore: 10,
+            reasonBn: srReason,
+          });
+
+          const netScore = factors.reduce((s, f) => s + f.score, 0);
+          const bullCount = factors.filter((f) => f.sentiment === 'bullish').length;
+          const bearCount = factors.filter((f) => f.sentiment === 'bearish').length;
+
+          let signal = 'WAIT';
+          if (netScore >= 28 && bullCount >= 3 && rsi14 < 74) signal = 'BUY';
+          else if (netScore <= -28 && bearCount >= 3 && rsi14 > 26) signal = 'SELL';
+
+          let confidence = 50;
+          if (signal === 'BUY') confidence = Math.min(90, Math.max(58, Math.round(48 + netScore * 0.44)));
+          else if (signal === 'SELL') confidence = Math.min(90, Math.max(58, Math.round(48 + Math.abs(netScore) * 0.44)));
+          else confidence = Math.min(78, Math.max(40, Math.round(72 - Math.abs(netScore) * 0.8)));
+
+          const entryIdeal =
+            signal === 'BUY'
+              ? Math.min(price, Math.max(support * 1.002, (price + ema9) / 2))
+              : Math.max(support * 1.003, Math.min(ema20, price * 0.992));
+
+          const entryLow = Math.max(support * 1.001, entryIdeal - atr14 * 0.35);
+          const entryHigh = signal === 'BUY' ? price * 1.0015 : Math.min(price * 0.997, entryIdeal + atr14 * 0.25);
+
+          const rawSL = Math.min(support - atr14 * 0.45, entryIdeal - atr14 * 1.3);
+          const maxCap = symbol === 'BTCUSDT' ? 0.045 : 0.075;
+          const minFloor = symbol === 'BTCUSDT' ? 0.008 : 0.015;
+          const stopLoss = Math.max(entryIdeal * (1 - maxCap), Math.min(entryIdeal * (1 - minFloor), rawSL));
+
+          const riskPerUnit = Math.max(entryIdeal - stopLoss, entryIdeal * 0.005);
+          const tp1 = Math.max(resistance * 0.997, entryIdeal + riskPerUnit * 1.5);
+          const tp2 = Math.max(tp1 * 1.006, entryIdeal + riskPerUnit * 2.5);
+
+          const riskPct = ((entryIdeal - stopLoss) / entryIdeal) * 100;
+          const rewardPct1 = ((tp1 - entryIdeal) / entryIdeal) * 100;
+          const rewardPct2 = ((tp2 - entryIdeal) / entryIdeal) * 100;
+
+          const tfBn = TF_NAMES_BN[tf];
+          let headlineBn = `${tfBn} চার্টে স্পষ্ট ট্রেন্ড নেই — অপেক্ষা করুন (WAIT)`;
+          let summaryBn = `ইন্ডিকেটরগুলো মিশ্র (${bullCount}টি পজিটিভ বনাম ${bearCount}টি নেগেটিভ)। নিশ্চিত সংকেত পর্যন্ত অপেক্ষা করুন।`;
+          let buyGuidanceBn = `সবচেয়ে ভালো Buy সুযোগ হতে পারে যখন দাম ${formatPrice(Math.min(entryLow, entryHigh), symbol)} – ${formatPrice(Math.max(entryLow, entryHigh), symbol)} সাপোর্ট জোনে বাউন্স করবে অথবা ${formatPrice(resistance, symbol)}-এর উপরে ক্লোজ দেবে।`;
+
+          if (signal === 'BUY') {
+            headlineBn = `${tfBn} চার্টে কেনার অনুকূল পরিবেশ (BUY)`;
+            summaryBn = `${bullCount}টি প্রধান ইন্ডিকেটর পজিটিভ সংকেত দিচ্ছে। নির্ধারিত Entry ও Stop Loss মেনে ট্রেড পরিকল্পনা করুন।`;
+            buyGuidanceBn = `দাম ${formatPrice(Math.min(entryLow, entryHigh), symbol)} – ${formatPrice(Math.max(entryLow, entryHigh), symbol)} জোনে থাকলে ও EMA 9-এর উপরে ক্লোজ হলে ধাপে ধাপে Spot Buy বিবেচনা করা যেতে পারে।`;
+          } else if (signal === 'SELL') {
+            headlineBn = `${tfBn} চার্টে দুর্বলতা ও সতর্কতা সংকেত (SELL)`;
+            summaryBn = `${bearCount}টি ইন্ডিকেটর বিক্রির চাপ দেখাচ্ছে। নতুন Buy এন্ট্রির আগে মার্কেট স্থিতিশীল হওয়া পর্যন্ত অপেক্ষা করুন।`;
+            buyGuidanceBn = `দাম নিম্নমুখী চাপে আছে। নতুন কেনার জন্য দাম ${formatPrice(support, symbol)} সাপোর্টের কাছে স্থির হওয়া পর্যন্ত অপেক্ষা করাই নিরাপদ।`;
+          }
+
+          return {
+            signal,
+            confidence,
+            netScore,
+            bullCount,
+            bearCount,
+            headlineBn,
+            summaryBn,
+            snapshot: { rsi14, ema9, ema20, ema50 },
+            factors,
+            tradeSetup: {
+              entryLow: Math.min(entryLow, entryHigh),
+              entryHigh: Math.max(entryLow, entryHigh),
+              entryIdeal,
+              support,
+              resistance,
+              stopLoss,
+              tp1,
+              tp2,
+              riskPct,
+              rewardPct1,
+              rewardPct2,
+              rr: `1 : ${(rewardPct1 / Math.max(riskPct, 0.1)).toFixed(1)}`,
+              buyGuidanceBn,
+            },
+            series: {
+              ema9: toSeries(ema9Arr),
+              ema20: toSeries(ema20Arr),
+              ema50: toSeries(ema50Arr),
+              rsi14: toSeries(rsiArr),
+              macd: macdPoints,
+            },
+          };
+        }
+
+        function assessBtcRisk(btcCandles, btcTicker, tf) {
+          const btcAn = analyzeSignal(btcCandles, btcTicker, 'BTCUSDT', tf);
+          const reasons = [];
+          if (btcTicker.priceChangePercent <= -1.5) reasons.push(`Bitcoin ২৪ ঘণ্টায় ${btcTicker.priceChangePercent.toFixed(2)}% কমেছে।`);
+          if (btcTicker.lastPrice < btcAn.snapshot.ema20 && btcTicker.lastPrice < btcAn.snapshot.ema50) {
+            reasons.push('BTC-এর দাম EMA 20 ও EMA 50-এর নিচে অবস্থান করছে।');
+          }
+          if (btcAn.snapshot.rsi14 < 44) reasons.push(`BTC RSI(14) দুর্বল হয়ে ${btcAn.snapshot.rsi14.toFixed(1)}-এ নেমেছে।`);
+          if (btcAn.signal === 'SELL') reasons.push('Bitcoin বর্তমানে SELL / সতর্ক সিগন্যালে আছে।');
+
+          const isWeak = reasons.length >= 2 || btcAn.signal === 'SELL' || btcTicker.priceChangePercent <= -2.2;
+          const severity = reasons.length >= 3 || btcTicker.priceChangePercent <= -3.0 ? 'high' : isWeak ? 'weak' : 'normal';
+
+          return {
+            isWeak,
+            severity,
+            btcSignal: btcAn.signal,
+            btcPrice: btcTicker.lastPrice,
+            btcChange: btcTicker.priceChangePercent,
+            btcRsi: btcAn.snapshot.rsi14,
+            reasons,
+          };
+        }
+
+        // ===== চার্ট রেন্ডার =====
+        function ensureMainChart(symbol) {
+          const container = $('main-chart-container');
+          if (mainChart && mainChart.__symbol === symbol) return;
+
+          if (mainChart) {
+            mainChart.remove();
+            mainChart = null;
+            priceLines = [];
+            chartViewKey = '';
+          }
+
+          const precision = symbol === 'BTCUSDT' ? 2 : 7;
+          const minMove = symbol === 'BTCUSDT' ? 0.01 : 0.0000001;
+
+          mainChart = window.LightweightCharts.createChart(container, {
+            layout: {
+              background: { type: 'solid', color: '#0F1623' },
+              textColor: '#94A3B8',
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 11,
+            },
+            grid: {
+              vertLines: { color: 'rgba(148,163,184,0.06)' },
+              horzLines: { color: 'rgba(148,163,184,0.06)' },
+            },
+            rightPriceScale: { borderColor: '#1E293B', scaleMargins: { top: 0.08, bottom: 0.22 } },
+            timeScale: { borderColor: '#1E293B', timeVisible: true, secondsVisible: false },
+            width: container.clientWidth,
+            height: container.clientHeight,
+          });
+          mainChart.__symbol = symbol;
+
+          candleSeries = mainChart.addCandlestickSeries({
+            upColor: '#10B981',
+            downColor: '#EF4444',
+            borderVisible: false,
+            wickUpColor: '#10B981',
+            wickDownColor: '#EF4444',
+            priceFormat: { type: 'price', precision, minMove },
+          });
+
+          volumeSeries = mainChart.addHistogramSeries({
+            priceFormat: { type: 'volume' },
+            priceScaleId: 'volume',
+          });
+          mainChart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+
+          ema9Series = mainChart.addLineSeries({ color: '#38BDF8', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+          ema20Series = mainChart.addLineSeries({ color: '#F59E0B', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+          ema50Series = mainChart.addLineSeries({ color: '#A78BFA', lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+
+          new ResizeObserver((entries) => {
+            for (const e of entries) {
+              if (mainChart) mainChart.applyOptions({ width: e.contentRect.width, height: e.contentRect.height });
+            }
+          }).observe(container);
+        }
+
+        function renderCharts() {
+          if (!state.market || !state.analysis) return;
+          const { klines } = state.market;
+          const { series, tradeSetup } = state.analysis;
+          const symbol = state.activeCoin;
+
+          ensureMainChart(symbol);
+
+          const cData = klines.map((c) => ({
+            time: Math.floor(c.openTime / 1000),
+            open: c.open,
+            high: c.high,
+            low: c.low,
+            close: c.close,
+          }));
+          candleSeries.setData(cData);
+
+          volumeSeries.setData(
+            klines.map((c) => ({
+              time: Math.floor(c.openTime / 1000),
+              value: c.volume,
+              color: c.close >= c.open ? 'rgba(16,185,129,0.28)' : 'rgba(239,68,68,0.28)',
+            })),
+          );
+
+          ema9Series.applyOptions({ visible: state.showEma9 });
+          ema9Series.setData(series.ema9);
+          ema20Series.applyOptions({ visible: state.showEma20 });
+          ema20Series.setData(series.ema20);
+          ema50Series.applyOptions({ visible: state.showEma50 });
+          ema50Series.setData(series.ema50);
+
+          for (const pl of priceLines) candleSeries.removePriceLine(pl);
+          priceLines = [];
+          if (state.showLevels) {
+            priceLines = [
+              candleSeries.createPriceLine({ price: tradeSetup.resistance, color: '#F59E0B', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'RES' }),
+              candleSeries.createPriceLine({ price: tradeSetup.support, color: '#38BDF8', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'SUP' }),
+              candleSeries.createPriceLine({ price: tradeSetup.tp1, color: '#10B981', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: 'TP1' }),
+              candleSeries.createPriceLine({ price: tradeSetup.stopLoss, color: '#EF4444', lineWidth: 1, lineStyle: 3, axisLabelVisible: true, title: 'SL' }),
+            ];
+          }
+
+          const key = `${symbol}:${state.timeframe}`;
+          if (chartViewKey !== key) {
+            chartViewKey = key;
+            if (cData.length > 20) {
+              mainChart.timeScale().setVisibleLogicalRange({ from: Math.max(0, cData.length - 85), to: cData.length + 3 });
+            }
+          }
+
+          // সাব-চার্ট (RSI / MACD)
+          const subContainer = $('sub-chart-container');
+          if (subChart) {
+            subChart.remove();
+            subChart = null;
+          }
+          subChart = window.LightweightCharts.createChart(subContainer, {
+            layout: { background: { type: 'solid', color: '#0F1623' }, textColor: '#94A3B8', fontFamily: 'JetBrains Mono, monospace', fontSize: 10 },
+            grid: { vertLines: { color: 'rgba(148,163,184,0.05)' }, horzLines: { color: 'rgba(148,163,184,0.05)' } },
+            rightPriceScale: { borderColor: '#1E293B', scaleMargins: { top: 0.14, bottom: 0.14 } },
+            timeScale: { borderColor: '#1E293B', timeVisible: true, secondsVisible: false },
+            width: subContainer.clientWidth,
+            height: subContainer.clientHeight,
+          });
+
+          if (state.oscTab === 'rsi') {
+            const rsiLine = subChart.addLineSeries({ color: '#38BDF8', lineWidth: 2 });
+            rsiLine.setData(series.rsi14);
+            rsiLine.createPriceLine({ price: 70, color: 'rgba(239,68,68,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '70' });
+            rsiLine.createPriceLine({ price: 30, color: 'rgba(16,185,129,0.5)', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '30' });
+            if (series.rsi14.length > 20) {
+              subChart.timeScale().setVisibleLogicalRange({ from: Math.max(0, series.rsi14.length - 85), to: series.rsi14.length + 3 });
+            }
+          } else {
+            const hist = subChart.addHistogramSeries({
+              priceFormat: { type: 'price', precision: symbol === 'BTCUSDT' ? 2 : 7, minMove: symbol === 'BTCUSDT' ? 0.01 : 0.0000001 },
+            });
+            hist.setData(series.macd.map((p) => ({ time: p.time, value: p.histogram, color: p.histogram >= 0 ? 'rgba(16,185,129,0.65)' : 'rgba(239,68,68,0.65)' })));
+            const macdL = subChart.addLineSeries({ color: '#38BDF8', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+            macdL.setData(series.macd.map((p) => ({ time: p.time, value: p.macd })));
+            const sigL = subChart.addLineSeries({ color: '#F59E0B', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+            sigL.setData(series.macd.map((p) => ({ time: p.time, value: p.signal })));
+            if (series.macd.length > 20) {
+              subChart.timeScale().setVisibleLogicalRange({ from: Math.max(0, series.macd.length - 85), to: series.macd.length + 3 });
+            }
+          }
+        }
+
+        // ===== UI আপডেট =====
+        function renderUI() {
+          if (!state.market || !state.analysis) return;
+          const { btcTicker, pepe1000Ticker, pepeSpotTicker, ticker, klines, fetchedAt } = state.market;
+          const an = state.analysis;
+          const sym = state.activeCoin;
+
+          // কুইক কার্ড
+          $('quick-btc-price').textContent = `$${formatPrice(btcTicker.lastPrice, 'BTCUSDT')}`;
+          $('quick-btc-change').textContent = formatSignedPct(btcTicker.priceChangePercent);
+          $('quick-btc-change').className = `quick-change ${btcTicker.priceChangePercent >= 0 ? 'text-emerald' : 'text-rose'}`;
+
+          $('quick-pepe-price').textContent = `$${formatPrice(pepe1000Ticker.lastPrice, '1000PEPEUSDT')}`;
+          $('quick-pepe-change').textContent = formatSignedPct(pepe1000Ticker.priceChangePercent);
+          $('quick-pepe-change').className = `quick-change ${pepe1000Ticker.priceChangePercent >= 0 ? 'text-emerald' : 'text-rose'}`;
+
+          // রিস্ক ব্যানার
+          const riskBox = $('btc-risk-banner');
+          if (sym === '1000PEPEUSDT' || state.btcRisk.isWeak) {
+            riskBox.classList.remove('hidden', 'weak', 'high');
+            if (state.btcRisk.severity === 'high') riskBox.classList.add('high');
+            else if (state.btcRisk.isWeak) riskBox.classList.add('weak');
+
+            const title =
+              state.btcRisk.severity === 'high'
+                ? 'উচ্চ সতর্কতা: Bitcoin মার্কেট এখন বেশ দুর্বল — PEPE-তে বড় পতনের ঝুঁকি!'
+                : state.btcRisk.isWeak
+                  ? 'সতর্কবার্তা: Bitcoin দুর্বল থাকায় PEPE ট্রেডে বাড়তি ঝুঁকি রয়েছে'
+                  : 'Bitcoin মার্কেট তুলনামূলক স্থিতিশীল';
+
+            const detail = state.btcRisk.isWeak
+              ? 'Bitcoin পড়লে PEPE দ্রুত নিচে নামতে পারে। তাই ছোট পজিশন এবং কঠোর Stop Loss ব্যবহার করুন।'
+              : `BTC: $${formatPrice(state.btcRisk.btcPrice, 'BTCUSDT')} (${formatSignedPct(state.btcRisk.btcChange)}) · RSI: ${state.btcRisk.btcRsi.toFixed(1)} · সিগন্যাল: ${state.btcRisk.btcSignal}`;
+
+            riskBox.innerHTML = `<h3>${title}</h3><p>${detail}</p>${
+              state.btcRisk.reasons.length
+                ? `<ul class="risk-reasons">${state.btcRisk.reasons.map((r) => `<li>${r}</li>`).join('')}</ul>`
+                : ''
+            }`;
+          } else {
+            riskBox.classList.add('hidden');
+          }
+
+          // হিরো সেকশন
+          $('hero-market-tag').textContent = sym === 'BTCUSDT' ? 'Binance Spot মার্কেট' : '1000PEPEUSDT (Spot PEPE স্কেল)';
+          $('hero-updated-at').textContent = `সর্বশেষ আপডেট: ${formatTimeBn(fetchedAt)}`;
+          $('hero-coin-title').textContent = sym === 'BTCUSDT' ? 'Bitcoin (BTCUSDT)' : 'PEPE (1000PEPEUSDT)';
+          const spotRef = $('hero-spot-pepe-ref');
+          if (sym === '1000PEPEUSDT') {
+            spotRef.textContent = `Spot PEPEUSDT: $${formatPrice(pepeSpotTicker.lastPrice, 'PEPEUSDT')}`;
+            spotRef.classList.remove('hidden');
+          } else {
+            spotRef.classList.add('hidden');
+          }
+
+          const pos = ticker.priceChangePercent >= 0;
+          $('kpi-price').textContent = `$${formatPrice(ticker.lastPrice, sym)}`;
+          $('kpi-price-diff').textContent = `${formatSignedPct(ticker.priceChangePercent)} (${pos ? '+' : ''}${formatPrice(ticker.priceChange, sym)})`;
+          $('kpi-price-diff').className = `kpi-diff mono-num ${pos ? 'text-emerald' : 'text-rose'}`;
+          $('kpi-change-pct').textContent = formatSignedPct(ticker.priceChangePercent);
+          $('kpi-change-pct').className = `kpi-val mono-num ${pos ? 'text-emerald' : 'text-rose'}`;
+          $('kpi-change-note').textContent = pos ? 'গত ২৪ ঘণ্টায় বেড়েছে' : 'গত ২৪ ঘণ্টায় কমেছে';
+          $('kpi-high').textContent = `$${formatPrice(ticker.highPrice, sym)}`;
+          $('kpi-low').textContent = `$${formatPrice(ticker.lowPrice, sym)}`;
+          $('kpi-volume').textContent = formatCompactUsd(ticker.quoteVolume);
+          $('kpi-coin-volume').textContent = `কয়েন: ${ticker.volume.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
+          // চার্ট হেডার ও চিপস
+          $('chart-title').textContent = `ক্যান্ডেলস্টিক চার্ট (${TF_NAMES_BN[state.timeframe]})`;
+          const lastC = klines[klines.length - 1];
+          $('ohlc-readout').innerHTML = `<span>O: ${formatPrice(lastC.open, sym)}</span><span>H: ${formatPrice(lastC.high, sym)}</span><span>L: ${formatPrice(lastC.low, sym)}</span><span>C: ${formatPrice(lastC.close, sym)}</span>`;
+          $('toggle-ema9').textContent = `EMA 9: ${formatPrice(an.snapshot.ema9, sym)}`;
+          $('toggle-ema20').textContent = `EMA 20: ${formatPrice(an.snapshot.ema20, sym)}`;
+          $('toggle-ema50').textContent = `EMA 50: ${formatPrice(an.snapshot.ema50, sym)}`;
+          $('tab-rsi').textContent = `RSI (14): ${an.snapshot.rsi14.toFixed(1)}`;
+          $('osc-hint').textContent =
+            state.oscTab === 'rsi'
+              ? '৩০-এর নিচে Oversold · ৭০-এর উপরে Overbought'
+              : 'নীল: MACD · হলুদ: Signal · হিস্টোগ্রাম: মোমেন্টাম';
+
+          // সিগন্যাল প্যানেল
+          $('signal-pair-label').textContent = `মার্কেট সিগন্যাল (${sym})`;
+          const vBox = $('signal-verdict-box');
+          vBox.className = `verdict-box ${an.signal.toLowerCase()}`;
+          $('signal-code').textContent = an.signal;
+          $('signal-label-bn').textContent =
+            an.signal === 'BUY' ? 'BUY — কেনার অনুকূল সংকেত' : an.signal === 'SELL' ? 'SELL — বিক্রি / সতর্ক সংকেত' : 'WAIT — এখনই অপেক্ষা করুন';
+          $('signal-confidence').textContent = `${an.confidence}%`;
+          const cBar = $('signal-confidence-bar');
+          cBar.style.width = `${an.confidence}%`;
+          cBar.style.background = an.signal === 'BUY' ? '#10B981' : an.signal === 'SELL' ? '#EF4444' : '#F59E0B';
+
+          $('signal-headline').textContent = an.headlineBn;
+          $('signal-summary-text').textContent = an.summaryBn;
+
+          const ts = an.tradeSetup;
+          $('level-rr').textContent = `R:R ${ts.rr}`;
+          $('lvl-entry').textContent = `$${formatPrice(ts.entryIdeal, sym)}`;
+          $('lvl-entry-zone').textContent = `জোন: ${formatPrice(ts.entryLow, sym)} – ${formatPrice(ts.entryHigh, sym)}`;
+          $('lvl-sl').textContent = `$${formatPrice(ts.stopLoss, sym)}`;
+          $('lvl-sl-pct').textContent = `ঝুঁকি: -${ts.riskPct.toFixed(2)}%`;
+          $('lvl-tp1').textContent = `$${formatPrice(ts.tp1, sym)}`;
+          $('lvl-tp1-pct').textContent = `লাভ: ${formatSignedPct(ts.rewardPct1)}`;
+          $('lvl-tp2').textContent = `$${formatPrice(ts.tp2, sym)}`;
+          $('lvl-tp2-pct').textContent = `লাভ: ${formatSignedPct(ts.rewardPct2)}`;
+          $('lvl-support').textContent = `$${formatPrice(ts.support, sym)}`;
+          $('lvl-resistance').textContent = `$${formatPrice(ts.resistance, sym)}`;
+          $('buy-guidance-text').textContent = ts.buyGuidanceBn;
+
+          // ইন্ডিকেটর বিশ্লেষণ
+          $('score-summary-line').textContent = `মোট স্কোর: ${an.netScore > 0 ? `+${an.netScore}` : an.netScore} / 100 · পজিটিভ: ${an.bullCount} · নেগেটিভ: ${an.bearCount}`;
+          const sentText = { bullish: 'বুলিশ', bearish: 'বিয়ারিশ', neutral: 'নিরপেক্ষ' };
+          $('factors-grid').innerHTML = an.factors
+            .map(
+              (f) => `
+            <div class="factor-card">
+              <div class="factor-top">
+                <h3>${f.nameBn}</h3>
+                <span class="factor-badge ${f.sentiment}">${sentText[f.sentiment]}</span>
+              </div>
+              <div class="factor-vals mono-num">
+                <strong>${f.valueText}</strong>
+                <span>স্কোর: ${f.score > 0 ? `+${f.score}` : f.score} / ${f.maxScore}</span>
+              </div>
+              <p class="factor-reason">${f.reasonBn}</p>
+            </div>`,
+            )
+            .join('');
+
+          renderCharts();
+          updateCalculatorResults();
+        }
+
+        // ===== ক্যালকুলেটর =====
+        function updateCalculatorResults() {
+          const buy = Number($('calc-buy').value);
+          const sell = Number($('calc-sell').value);
+          const amt = Number($('calc-amount').value);
+          const feePct = Math.max(0, Number($('calc-fee').value) || 0);
+          const rate = feePct / 100;
+
+          if (!Number.isFinite(buy) || buy <= 0 || !Number.isFinite(sell) || sell <= 0 || !Number.isFinite(amt) || amt <= 0) {
+            $('res-net-usd').textContent = '--';
+            $('res-net-pct').textContent = '--';
+            return;
+          }
+
+          const buyFee = amt * rate;
+          const qty = (amt - buyFee) / buy;
+          const grossSell = qty * sell;
+          const sellFee = grossSell * rate;
+          const totalFee = buyFee + sellFee;
+          const netReturn = grossSell - sellFee;
+          const netProfit = netReturn - amt;
+          const netPct = (netProfit / amt) * 100;
+          const breakEven = buy / Math.pow(Math.max(1 - rate, 0.0001), 2);
+
+          const netEl = $('res-net-usd');
+          netEl.textContent = `${netProfit >= 0 ? '+' : ''}${formatUsd(netProfit)}`;
+          netEl.className = `net-usd ${netProfit >= 0 ? 'text-emerald' : 'text-rose'}`;
+
+          const pctEl = $('res-net-pct');
+          pctEl.textContent = `(${formatSignedPct(netPct)})`;
+          pctEl.className = `net-pct ${netProfit >= 0 ? 'text-emerald' : 'text-rose'}`;
+
+          $('res-qty').textContent =
+            state.calcCoin === 'BTCUSDT'
+              ? `${qty.toFixed(6)} BTC`
+              : state.calcCoin === 'PEPEUSDT'
+                ? `${Math.round(qty).toLocaleString('en-US')} PEPE`
+                : `${qty.toFixed(2)} (1000PEPE)`;
+          $('res-buy-fee').textContent = `-${formatUsd(buyFee)}`;
+          $('res-sell-fee').textContent = `-${formatUsd(sellFee)}`;
+          $('res-total-fee').textContent = `-${formatUsd(totalFee)}`;
+          $('res-return').textContent = formatUsd(netReturn);
+          $('res-breakeven').textContent = `$${formatPrice(breakEven, state.calcCoin)}`;
+        }
+
+        function fillCalcPrices(useSignal) {
+          if (!state.market || !state.analysis) return;
+          const c = state.calcCoin;
+          const dec = c === 'BTCUSDT' ? 2 : c === 'PEPEUSDT' ? 8 : 7;
+          let buy = 0;
+          let sell = 0;
+
+          if (useSignal) {
+            const baseEntry = state.analysis.tradeSetup.entryIdeal;
+            const baseTp = state.analysis.tradeSetup.tp1;
+            const scale = c === 'PEPEUSDT' && state.activeCoin === '1000PEPEUSDT' ? 0.001 : 1;
+            buy = baseEntry * scale;
+            sell = baseTp * scale;
+          } else {
+            const live =
+              c === 'BTCUSDT'
+                ? state.market.btcTicker.lastPrice
+                : c === 'PEPEUSDT'
+                  ? state.market.pepeSpotTicker.lastPrice
+                  : state.market.pepe1000Ticker.lastPrice;
+            buy = live;
+            sell = live * 1.03;
+          }
+          $('calc-buy').value = buy.toFixed(dec);
+          $('calc-sell').value = sell.toFixed(dec);
+          updateCalculatorResults();
+        }
+
+        // ===== ডেটা লোড ও রিফ্রেশ =====
+        async function loadMarket(silent = false) {
+          const seq = ++state.requestSeq;
+          if (!silent) {
+            $('loading-box').classList.remove('hidden');
+            $('dashboard-content').classList.add('hidden');
+          }
+          $('error-box').classList.add('hidden');
+          $('top-refresh-text').textContent = 'আপডেট হচ্ছে...';
+
+          try {
+            const data = await fetchAllLiveMarketData(state.activeCoin, state.timeframe);
+            if (seq !== state.requestSeq) return;
+
+            state.market = data;
+            state.analysis = analyzeSignal(data.klines, data.ticker, state.activeCoin, state.timeframe);
+            state.btcRisk = assessBtcRisk(data.btcKlines, data.btcTicker, state.timeframe);
+            state.secondsLeft = AUTO_REFRESH_SECONDS;
+
+            $('loading-box').classList.add('hidden');
+            $('dashboard-content').classList.remove('hidden');
+            if (!$('calc-buy').value) fillCalcPrices(false);
+            renderUI();
+          } catch (err) {
+            if (seq !== state.requestSeq) return;
+            state.market = null;
+            state.analysis = null;
+            $('loading-box').classList.add('hidden');
+            $('dashboard-content').classList.add('hidden');
+            $('error-message').textContent =
+              'Binance Public API থেকে রিয়েল-টাইম ডেটা আনা যায়নি। পুরোনো বা ভুল ডেটা দিয়ে সিগন্যাল তৈরি করা হয়নি। অনুগ্রহ করে ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।';
+            $('error-box').classList.remove('hidden');
+          } finally {
+            if (seq === state.requestSeq) {
+              $('top-refresh-text').textContent = 'রিফ্রেশ করুন';
+            }
+          }
+        }
+
+        function switchCoin(coin) {
+          if (state.activeCoin === coin) return;
+          state.activeCoin = coin;
+          state.calcCoin = coin;
+          document.querySelectorAll('[data-coin-tab]').forEach((el) => el.classList.toggle('active', el.dataset.coinTab === coin));
+          document.querySelectorAll('[data-coin-switch]').forEach((el) => el.classList.toggle('active', el.dataset.coinSwitch === coin));
+          document.querySelectorAll('[data-calc-coin]').forEach((el) => el.classList.toggle('active-amber', el.dataset.calcCoin === coin));
+          $('btc-active-tag').textContent = coin === 'BTCUSDT' ? '· সক্রিয়' : '';
+          $('pepe-active-tag').textContent = coin === '1000PEPEUSDT' ? '· সক্রিয়' : '';
+          $('calc-buy').value = '';
+          loadMarket(false);
+        }
+
+        function initEvents() {
+          document.querySelectorAll('[data-coin-tab], [data-coin-switch]').forEach((btn) => {
+            btn.addEventListener('click', () => switchCoin(btn.dataset.coinTab || btn.dataset.coinSwitch));
+          });
+
+          document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const el = $(btn.dataset.scrollTarget);
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          });
+
+          document.querySelectorAll('.tf-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.timeframe = btn.dataset.tf;
+              document.querySelectorAll('.tf-btn').forEach((b) => b.classList.toggle('active', b === btn));
+              loadMarket(false);
+            });
+          });
+
+          $('toggle-ema9').addEventListener('click', (e) => {
+            state.showEma9 = !state.showEma9;
+            e.currentTarget.classList.toggle('active-sky', state.showEma9);
+            renderCharts();
+          });
+          $('toggle-ema20').addEventListener('click', (e) => {
+            state.showEma20 = !state.showEma20;
+            e.currentTarget.classList.toggle('active-amber', state.showEma20);
+            renderCharts();
+          });
+          $('toggle-ema50').addEventListener('click', (e) => {
+            state.showEma50 = !state.showEma50;
+            e.currentTarget.classList.toggle('active-violet', state.showEma50);
+            renderCharts();
+          });
+          $('toggle-levels').addEventListener('click', (e) => {
+            state.showLevels = !state.showLevels;
+            e.currentTarget.classList.toggle('active-emerald', state.showLevels);
+            e.currentTarget.textContent = state.showLevels ? 'সাপোর্ট / TP / SL চালু' : 'লেভেল লাইন বন্ধ';
+            renderCharts();
+          });
+
+          $('tab-rsi').addEventListener('click', () => {
+            state.oscTab = 'rsi';
+            $('tab-rsi').classList.add('active');
+            $('tab-macd').classList.remove('active');
+            renderCharts();
+          });
+          $('tab-macd').addEventListener('click', () => {
+            state.oscTab = 'macd';
+            $('tab-macd').classList.add('active');
+            $('tab-rsi').classList.remove('active');
+            renderCharts();
+          });
+
+          $('top-refresh-btn').addEventListener('click', () => loadMarket(true));
+          $('hero-refresh-btn').addEventListener('click', () => loadMarket(true));
+          $('error-retry-btn').addEventListener('click', () => loadMarket(false));
+
+          $('auto-refresh-btn').addEventListener('click', () => {
+            state.autoRefresh = !state.autoRefresh;
+            $('auto-refresh-btn').textContent = state.autoRefresh ? `অটো আপডেট (${state.secondsLeft}s)` : 'অটো আপডেট বন্ধ';
+          });
+
+          $('apply-to-calc-btn').addEventListener('click', () => {
+            state.calcCoin = state.activeCoin;
+            document.querySelectorAll('[data-calc-coin]').forEach((el) => el.classList.toggle('active-amber', el.dataset.calcCoin === state.calcCoin));
+            fillCalcPrices(true);
+            $('calculator-section').scrollIntoView({ behavior: 'smooth' });
+          });
+
+          $('fill-live-btn').addEventListener('click', () => fillCalcPrices(false));
+          $('fill-signal-btn').addEventListener('click', () => fillCalcPrices(true));
+
+          document.querySelectorAll('[data-calc-coin]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.calcCoin = btn.dataset.calcCoin;
+              document.querySelectorAll('[data-calc-coin]').forEach((b) => b.classList.toggle('active-amber', b === btn));
+              fillCalcPrices(false);
+            });
+          });
+
+          try {
+            const savedFee = localStorage.getItem(FEE_STORAGE_KEY);
+            if (savedFee !== null) $('calc-fee').value = savedFee;
+          } catch {}
+
+          ['calc-buy', 'calc-sell', 'calc-amount', 'calc-fee'].forEach((id) => {
+            $(id).addEventListener('input', () => {
+              if (id === 'calc-fee') {
+                try { localStorage.setItem(FEE_STORAGE_KEY, $('calc-fee').value); } catch {}
+              }
+              updateCalculatorResults();
+            });
+          });
+
+          document.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              $('calc-fee').value = btn.dataset.fee;
+              try { localStorage.setItem(FEE_STORAGE_KEY, btn.dataset.fee); } catch {}
+              updateCalculatorResults();
+            });
+          });
+
+          setInterval(() => {
+            if (!state.autoRefresh) return;
+            state.secondsLeft -= 1;
+            if (state.secondsLeft <= 0) {
+              state.secondsLeft = AUTO_REFRESH_SECONDS;
+              loadMarket(true);
+            }
+            $('auto-refresh-btn').textContent = `অটো আপডেট (${state.secondsLeft}s)`;
+          }, 1000);
+        }
+
+        initEvents();
+        loadMarket(false);
+      })();
+    </script>
+  </body>
+</html>
