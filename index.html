@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="bn" class="dark">
   <head>
-    <meta charset="UTF-8" /> <link rel="manifest" href="manifest.json" />
-<link rel="icon" href="icon.svg" type="image/svg+xml" />
-<meta name="theme-color" content="#0b0f17" />
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BTC &amp; PEPE SMART SIGNAL — ক্রিপ্টো মার্কেট বিশ্লেষণ ড্যাশবোর্ড</title>
     <meta
       name="description"
-      content="Binance Public API ভিত্তিক রিয়েল-টাইম BTCUSDT ও 1000PEPEUSDT ট্রেডিং বিশ্লেষণ, ক্যান্ডেলস্টিক চার্ট, ইন্ডিকেটর এবং লাভ-ক্ষতি ক্যালকুলেটর।"
+      content="Binance Public API ভিত্তিক রিয়েল-টাইম BTCUSDT ও Spot PEPEUSDT ট্রেডিং বিশ্লেষণ, ক্যান্ডেলস্টিক চার্ট, ইন্ডিকেটর এবং লাভ-ক্ষতি ক্যালকুলেটর।"
     />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b0f17" />
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -299,7 +300,6 @@
       .meta-line { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
       .hero-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 4px; }
       .hero-title-row h1 { font-family: "Outfit", "Hind Siliguri", sans-serif; font-size: 22px; font-weight: 700; }
-      .spot-ref { font-size: 12px; color: #cbd5e1; }
       .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
       .kpi-grid {
@@ -310,7 +310,7 @@
 
       .kpi-main { grid-column: span 2; }
       .kpi-label { font-size: 12px; color: var(--muted); }
-      .kpi-price { font-size: 28px; font-weight: 700; margin-top: 2px; }
+      .kpi-price { font-size: 26px; font-weight: 700; margin-top: 2px; word-break: break-all; }
       .kpi-diff { font-size: 12px; font-weight: 600; margin-top: 2px; }
       .kpi-val { font-size: 16px; font-weight: 600; margin-top: 2px; }
       .kpi-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -444,7 +444,7 @@
       .verdict-label { font-size: 13px; margin-top: 4px; }
       .confidence-box { text-align: right; }
       .conf-title { font-size: 11px; opacity: 0.85; }
-      .conf-val { font-size: 20px; font-weight: 700; }
+      .conf-val { font-size: 16px; font-weight: 700; white-space: nowrap; }
 
       .conf-bar-track { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; }
       .conf-bar-fill { height: 100%; width: 50%; background: var(--amber); transition: width 0.25s ease; }
@@ -471,8 +471,8 @@
         gap: 3px;
       }
       .lvl-name { font-size: 11px; color: var(--muted); }
-      .level-card strong { font-size: 13px; }
-      .level-card small { font-size: 11px; color: var(--muted); }
+      .level-card strong { font-size: 13px; word-break: break-all; }
+      .level-card small { font-size: 11px; color: var(--muted); word-break: break-all; }
 
       .guidance-box {
         background: rgba(15, 23, 42, 0.75);
@@ -512,7 +512,7 @@
       .factor-badge.bullish { color: #34d399; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
       .factor-badge.bearish { color: #fb7185; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1); }
       .factor-badge.neutral { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
-      .factor-vals { display: flex; justify-content: space-between; font-size: 13px; }
+      .factor-vals { display: flex; justify-content: space-between; font-size: 12px; gap: 8px; }
       .factor-reason { font-size: 12px; color: #cbd5e1; border-top: 1px solid var(--border); padding-top: 8px; }
 
       .rules-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
@@ -641,7 +641,7 @@
 
         <nav class="desktop-nav" aria-label="প্রধান নেভিগেশন">
           <button type="button" class="nav-link active" data-coin-tab="BTCUSDT">BTC ড্যাশবোর্ড</button>
-          <button type="button" class="nav-link" data-coin-tab="1000PEPEUSDT">PEPE ড্যাশবোর্ড</button>
+          <button type="button" class="nav-link" data-coin-tab="PEPEUSDT">PEPE ড্যাশবোর্ড</button>
           <button type="button" class="nav-link" data-scroll-target="calculator-section">লাভ-ক্ষতি হিসাব</button>
           <button type="button" class="nav-link" data-scroll-target="rules-section">সিগন্যাল নিয়ম</button>
         </nav>
@@ -666,10 +666,10 @@
           </div>
         </button>
 
-        <button type="button" id="card-pepe" class="coin-card" data-coin-switch="1000PEPEUSDT">
+        <button type="button" id="card-pepe" class="coin-card" data-coin-switch="PEPEUSDT">
           <div>
-            <div class="coin-title">PEPE (1000PEPEUSDT) <span class="active-tag" id="pepe-active-tag"></span></div>
-            <div class="coin-sub">Spot PEPE ও BTC ঝুঁকি সতর্কবার্তা</div>
+            <div class="coin-title">PEPE (PEPEUSDT) <span class="active-tag" id="pepe-active-tag"></span></div>
+            <div class="coin-sub">Binance Spot মার্কেট ও BTC ঝুঁকি সতর্কবার্তা</div>
           </div>
           <div class="coin-price-box mono-num">
             <div id="quick-pepe-price" class="quick-price">--</div>
@@ -703,11 +703,10 @@
               <div class="meta-line">
                 <span id="hero-market-tag">Binance Spot মার্কেট</span>
                 <span>·</span>
-                <span id="hero-updated-at">সর্বশেষ আপডেট: --</span>
+                <span id="hero-updated-at">সর্বশেষ আপডেট: --:--:--</span>
               </div>
               <div class="hero-title-row">
                 <h1 id="hero-coin-title">Bitcoin (BTCUSDT)</h1>
-                <span id="hero-spot-pepe-ref" class="spot-ref mono-num hidden"></span>
               </div>
             </div>
 
@@ -807,16 +806,16 @@
                 <div id="signal-label-bn" class="verdict-label">অপেক্ষা করুন</div>
               </div>
               <div class="confidence-box">
-                <div class="conf-title">Confidence</div>
-                <div id="signal-confidence" class="conf-val mono-num">--%</div>
+                <div id="conf-title" class="conf-title">Confidence Score</div>
+                <div id="signal-confidence" class="conf-val mono-num">সংকেত স্পষ্ট নয়</div>
               </div>
             </div>
 
-            <div class="conf-bar-track">
+            <div id="conf-bar-track" class="conf-bar-track hidden">
               <div id="signal-confidence-bar" class="conf-bar-fill"></div>
             </div>
             <p class="disclaimer-text">
-              Confidence Score শুধুমাত্র ইন্ডিকেটরগুলোর সমন্বিত সামঞ্জস্য; এটি কখনোই নিশ্চিত লাভের গ্যারান্টি নয়।
+              Confidence Score শুধুমাত্র ইন্ডিকেটরগুলোর সমন্বিত সামঞ্জস্য; এটি কখনোই জয়ের নিশ্চয়তা নয়।
             </p>
 
             <div class="signal-summary">
@@ -923,7 +922,6 @@
             <div class="calc-coin-row">
               <span class="calc-label-inline">কয়েন:</span>
               <button type="button" class="chip active-amber" data-calc-coin="BTCUSDT">BTCUSDT</button>
-              <button type="button" class="chip" data-calc-coin="1000PEPEUSDT">1000PEPEUSDT</button>
               <button type="button" class="chip" data-calc-coin="PEPEUSDT">PEPEUSDT (Spot)</button>
             </div>
 
@@ -984,7 +982,7 @@
     <!-- মোবাইল নিচের ন্যাভিগেশন -->
     <nav class="mobile-bottom-nav" aria-label="মোবাইল নেভিগেশন">
       <button type="button" class="mob-btn active" data-coin-tab="BTCUSDT">BTC চার্ট</button>
-      <button type="button" class="mob-btn" data-coin-tab="1000PEPEUSDT">PEPE চার্ট</button>
+      <button type="button" class="mob-btn" data-coin-tab="PEPEUSDT">PEPE চার্ট</button>
       <button type="button" class="mob-btn" data-scroll-target="calculator-section">ক্যালকুলেটর</button>
       <button type="button" class="mob-btn" data-scroll-target="rules-section">নিয়ম</button>
     </nav>
@@ -1015,6 +1013,7 @@
           showLevels: true,
           calcCoin: 'BTCUSDT',
           market: null,
+          btcAnalysis: null,
           analysis: null,
           btcRisk: null,
           requestSeq: 0,
@@ -1040,14 +1039,16 @@
           '4h': '৪ ঘণ্টা',
         };
 
+        function getDecimals(symbol) {
+          return symbol === 'BTCUSDT' ? 2 : 9;
+        }
+
         function formatPrice(val, symbol) {
           if (!Number.isFinite(val)) return '--';
           if (symbol === 'BTCUSDT') {
             return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
           }
-          if (symbol === 'PEPEUSDT') return val.toFixed(8);
-          if (val >= 1) return val.toFixed(4);
-          return val.toFixed(7);
+          return val.toFixed(9);
         }
 
         function formatSignedPct(pct) {
@@ -1073,16 +1074,17 @@
           return `$${val.toFixed(2)}`;
         }
 
+        function toBnDigits(str) {
+          const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+          return String(str).replace(/\d/g, (d) => bn[Number(d)]);
+        }
+
         function formatTimeBn(ms) {
-          try {
-            return new Date(ms).toLocaleTimeString('bn-BD', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            });
-          } catch {
-            return new Date(ms).toLocaleTimeString();
-          }
+          const d = new Date(Number.isFinite(ms) ? ms : Date.now());
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          const ss = String(d.getSeconds()).padStart(2, '0');
+          return toBnDigits(`${hh}:${mm}:${ss}`);
         }
 
         async function fetchJsonWithFallback(paths) {
@@ -1108,28 +1110,28 @@
           throw new Error(errors.join(' | '));
         }
 
-        function normalizeTicker(raw, symbolOverride, multiplier = 1) {
+        function normalizeTicker(raw, symbolOverride) {
           return {
             symbol: symbolOverride || raw.symbol,
-            lastPrice: Number(raw.lastPrice) * multiplier,
-            priceChange: Number(raw.priceChange) * multiplier,
+            lastPrice: Number(raw.lastPrice),
+            priceChange: Number(raw.priceChange),
             priceChangePercent: Number(raw.priceChangePercent),
-            highPrice: Number(raw.highPrice) * multiplier,
-            lowPrice: Number(raw.lowPrice) * multiplier,
-            volume: Number(raw.volume) / multiplier,
+            highPrice: Number(raw.highPrice),
+            lowPrice: Number(raw.lowPrice),
+            volume: Number(raw.volume),
             quoteVolume: Number(raw.quoteVolume),
           };
         }
 
-        function normalizeKlines(raw, multiplier = 1) {
+        function normalizeKlines(raw) {
           return raw.map((k) => ({
             openTime: Number(k[0]),
-            open: Number(k[1]) * multiplier,
-            high: Number(k[2]) * multiplier,
-            low: Number(k[3]) * multiplier,
-            close: Number(k[4]) * multiplier,
-            volume: Number(k[5]) / multiplier,
-            takerBuyBaseVolume: Number(k[9]) / multiplier,
+            open: Number(k[1]),
+            high: Number(k[2]),
+            low: Number(k[3]),
+            close: Number(k[4]),
+            volume: Number(k[5]),
+            takerBuyBaseVolume: Number(k[9]),
           }));
         }
 
@@ -1141,18 +1143,16 @@
             fetchJsonWithFallback([`/api/v3/klines?symbol=PEPEUSDT&interval=${interval}&limit=250`]),
           ]);
 
-          const btcTicker = normalizeTicker(btcTickerRaw, 'BTCUSDT', 1);
-          const btcKlines = normalizeKlines(btcKlinesRaw, 1);
-
-          const pepeSpotTicker = normalizeTicker(pepeTickerRaw, 'PEPEUSDT', 1);
-          const pepe1000Ticker = normalizeTicker(pepeTickerRaw, '1000PEPEUSDT', 1000);
-          const pepe1000Klines = normalizeKlines(pepeKlinesRaw, 1000);
+          const btcTicker = normalizeTicker(btcTickerRaw, 'BTCUSDT');
+          const btcKlines = normalizeKlines(btcKlinesRaw);
+          const pepeTicker = normalizeTicker(pepeTickerRaw, 'PEPEUSDT');
+          const pepeKlines = normalizeKlines(pepeKlinesRaw);
 
           if (
             !Number.isFinite(btcTicker.lastPrice) ||
-            !Number.isFinite(pepe1000Ticker.lastPrice) ||
+            !Number.isFinite(pepeTicker.lastPrice) ||
             btcKlines.length < 60 ||
-            pepe1000Klines.length < 60
+            pepeKlines.length < 60
           ) {
             throw new Error('অসম্পূর্ণ মার্কেট ডেটা পাওয়া গেছে।');
           }
@@ -1161,11 +1161,10 @@
             fetchedAt: Date.now(),
             btcTicker,
             btcKlines,
-            pepe1000Ticker,
-            pepe1000Klines,
-            pepeSpotTicker,
-            ticker: activeCoin === 'BTCUSDT' ? btcTicker : pepe1000Ticker,
-            klines: activeCoin === 'BTCUSDT' ? btcKlines : pepe1000Klines,
+            pepeTicker,
+            pepeKlines,
+            ticker: activeCoin === 'BTCUSDT' ? btcTicker : pepeTicker,
+            klines: activeCoin === 'BTCUSDT' ? btcKlines : pepeKlines,
           };
         }
 
@@ -1443,7 +1442,7 @@
           }
           factors.push({
             nameBn: 'MACD (12, 26, 9)',
-            valueText: `${macd.histogram >= 0 ? '+' : ''}${symbol === 'BTCUSDT' ? macd.histogram.toFixed(2) : macd.histogram.toFixed(7)}`,
+            valueText: `${macd.histogram >= 0 ? '+' : ''}${symbol === 'BTCUSDT' ? macd.histogram.toFixed(2) : macd.histogram.toFixed(9)}`,
             sentiment: macdSent,
             score: macdScore,
             maxScore: 20,
@@ -1516,18 +1515,28 @@
           if (netScore >= 28 && bullCount >= 3 && rsi14 < 74) signal = 'BUY';
           else if (netScore <= -28 && bearCount >= 3 && rsi14 > 26) signal = 'SELL';
 
-          let confidence = 50;
+          let confidence = null;
           if (signal === 'BUY') confidence = Math.min(90, Math.max(58, Math.round(48 + netScore * 0.44)));
           else if (signal === 'SELL') confidence = Math.min(90, Math.max(58, Math.round(48 + Math.abs(netScore) * 0.44)));
-          else confidence = Math.min(78, Math.max(40, Math.round(72 - Math.abs(netScore) * 0.8)));
 
-          const entryIdeal =
-            signal === 'BUY'
-              ? Math.min(price, Math.max(support * 1.002, (price + ema9) / 2))
-              : Math.max(support * 1.003, Math.min(ema20, price * 0.992));
+          // Entry Price অবশ্যই কেনার জোনের ভেতরে রাখতে হবে
+          let rawLow;
+          let rawHigh;
+          let rawIdeal;
 
-          const entryLow = Math.max(support * 1.001, entryIdeal - atr14 * 0.35);
-          const entryHigh = signal === 'BUY' ? price * 1.0015 : Math.min(price * 0.997, entryIdeal + atr14 * 0.25);
+          if (signal === 'BUY') {
+            rawIdeal = Math.min(price, Math.max(support * 1.002, (price + ema9) / 2));
+            rawLow = Math.max(support * 1.001, rawIdeal - atr14 * 0.35);
+            rawHigh = Math.max(rawLow * 1.0015, price * 1.0015);
+          } else {
+            rawIdeal = Math.max(support * 1.003, Math.min(ema20, price * 0.992));
+            rawLow = Math.max(support * 1.001, rawIdeal - atr14 * 0.30);
+            rawHigh = Math.min(price * 0.997, rawIdeal + atr14 * 0.25);
+          }
+
+          const entryLow = Math.min(rawLow, rawHigh);
+          const entryHigh = Math.max(rawLow, rawHigh, entryLow * 1.0015);
+          const entryIdeal = Math.min(entryHigh, Math.max(entryLow, rawIdeal));
 
           const rawSL = Math.min(support - atr14 * 0.45, entryIdeal - atr14 * 1.3);
           const maxCap = symbol === 'BTCUSDT' ? 0.045 : 0.075;
@@ -1545,12 +1554,12 @@
           const tfBn = TF_NAMES_BN[tf];
           let headlineBn = `${tfBn} চার্টে স্পষ্ট ট্রেন্ড নেই — অপেক্ষা করুন (WAIT)`;
           let summaryBn = `ইন্ডিকেটরগুলো মিশ্র (${bullCount}টি পজিটিভ বনাম ${bearCount}টি নেগেটিভ)। নিশ্চিত সংকেত পর্যন্ত অপেক্ষা করুন।`;
-          let buyGuidanceBn = `সবচেয়ে ভালো Buy সুযোগ হতে পারে যখন দাম ${formatPrice(Math.min(entryLow, entryHigh), symbol)} – ${formatPrice(Math.max(entryLow, entryHigh), symbol)} সাপোর্ট জোনে বাউন্স করবে অথবা ${formatPrice(resistance, symbol)}-এর উপরে ক্লোজ দেবে।`;
+          let buyGuidanceBn = `সবচেয়ে ভালো Buy সুযোগ হতে পারে যখন দাম ${formatPrice(entryLow, symbol)} – ${formatPrice(entryHigh, symbol)} সাপোর্ট জোনে বাউন্স করবে অথবা ${formatPrice(resistance, symbol)}-এর উপরে ক্লোজ দেবে।`;
 
           if (signal === 'BUY') {
             headlineBn = `${tfBn} চার্টে কেনার অনুকূল পরিবেশ (BUY)`;
             summaryBn = `${bullCount}টি প্রধান ইন্ডিকেটর পজিটিভ সংকেত দিচ্ছে। নির্ধারিত Entry ও Stop Loss মেনে ট্রেড পরিকল্পনা করুন।`;
-            buyGuidanceBn = `দাম ${formatPrice(Math.min(entryLow, entryHigh), symbol)} – ${formatPrice(Math.max(entryLow, entryHigh), symbol)} জোনে থাকলে ও EMA 9-এর উপরে ক্লোজ হলে ধাপে ধাপে Spot Buy বিবেচনা করা যেতে পারে।`;
+            buyGuidanceBn = `দাম ${formatPrice(entryLow, symbol)} – ${formatPrice(entryHigh, symbol)} জোনে থাকলে ও EMA 9-এর উপরে ক্লোজ হলে ধাপে ধাপে Spot Buy বিবেচনা করা যেতে পারে।`;
           } else if (signal === 'SELL') {
             headlineBn = `${tfBn} চার্টে দুর্বলতা ও সতর্কতা সংকেত (SELL)`;
             summaryBn = `${bearCount}টি ইন্ডিকেটর বিক্রির চাপ দেখাচ্ছে। নতুন Buy এন্ট্রির আগে মার্কেট স্থিতিশীল হওয়া পর্যন্ত অপেক্ষা করুন।`;
@@ -1568,8 +1577,8 @@
             snapshot: { rsi14, ema9, ema20, ema50 },
             factors,
             tradeSetup: {
-              entryLow: Math.min(entryLow, entryHigh),
-              entryHigh: Math.max(entryLow, entryHigh),
+              entryLow,
+              entryHigh,
               entryIdeal,
               support,
               resistance,
@@ -1592,26 +1601,26 @@
           };
         }
 
-        function assessBtcRisk(btcCandles, btcTicker, tf) {
-          const btcAn = analyzeSignal(btcCandles, btcTicker, 'BTCUSDT', tf);
+        // BTC ড্যাশবোর্ডের একদম একই ফাংশন ও টাইমফ্রেমের ফলাফল (btcAnalysis) ব্যবহার করে রিস্ক নির্ণয়
+        function assessBtcRiskFromAnalysis(btcAnalysis, btcTicker) {
           const reasons = [];
           if (btcTicker.priceChangePercent <= -1.5) reasons.push(`Bitcoin ২৪ ঘণ্টায় ${btcTicker.priceChangePercent.toFixed(2)}% কমেছে।`);
-          if (btcTicker.lastPrice < btcAn.snapshot.ema20 && btcTicker.lastPrice < btcAn.snapshot.ema50) {
+          if (btcTicker.lastPrice < btcAnalysis.snapshot.ema20 && btcTicker.lastPrice < btcAnalysis.snapshot.ema50) {
             reasons.push('BTC-এর দাম EMA 20 ও EMA 50-এর নিচে অবস্থান করছে।');
           }
-          if (btcAn.snapshot.rsi14 < 44) reasons.push(`BTC RSI(14) দুর্বল হয়ে ${btcAn.snapshot.rsi14.toFixed(1)}-এ নেমেছে।`);
-          if (btcAn.signal === 'SELL') reasons.push('Bitcoin বর্তমানে SELL / সতর্ক সিগন্যালে আছে।');
+          if (btcAnalysis.snapshot.rsi14 < 44) reasons.push(`BTC RSI(14) দুর্বল হয়ে ${btcAnalysis.snapshot.rsi14.toFixed(1)}-এ নেমেছে।`);
+          if (btcAnalysis.signal === 'SELL') reasons.push('Bitcoin বর্তমানে SELL / সতর্ক সিগন্যালে আছে।');
 
-          const isWeak = reasons.length >= 2 || btcAn.signal === 'SELL' || btcTicker.priceChangePercent <= -2.2;
+          const isWeak = reasons.length >= 2 || btcAnalysis.signal === 'SELL' || btcTicker.priceChangePercent <= -2.2;
           const severity = reasons.length >= 3 || btcTicker.priceChangePercent <= -3.0 ? 'high' : isWeak ? 'weak' : 'normal';
 
           return {
             isWeak,
             severity,
-            btcSignal: btcAn.signal,
+            btcSignal: btcAnalysis.signal,
             btcPrice: btcTicker.lastPrice,
             btcChange: btcTicker.priceChangePercent,
-            btcRsi: btcAn.snapshot.rsi14,
+            btcRsi: btcAnalysis.snapshot.rsi14,
             reasons,
           };
         }
@@ -1628,8 +1637,8 @@
             chartViewKey = '';
           }
 
-          const precision = symbol === 'BTCUSDT' ? 2 : 7;
-          const minMove = symbol === 'BTCUSDT' ? 0.01 : 0.0000001;
+          const precision = getDecimals(symbol);
+          const minMove = symbol === 'BTCUSDT' ? 0.01 : 0.000000001;
 
           mainChart = window.LightweightCharts.createChart(container, {
             layout: {
@@ -1664,9 +1673,27 @@
           });
           mainChart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
 
-          ema9Series = mainChart.addLineSeries({ color: '#38BDF8', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
-          ema20Series = mainChart.addLineSeries({ color: '#F59E0B', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
-          ema50Series = mainChart.addLineSeries({ color: '#A78BFA', lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+          ema9Series = mainChart.addLineSeries({
+            color: '#38BDF8',
+            lineWidth: 1,
+            priceLineVisible: false,
+            lastValueVisible: false,
+            priceFormat: { type: 'price', precision, minMove },
+          });
+          ema20Series = mainChart.addLineSeries({
+            color: '#F59E0B',
+            lineWidth: 1,
+            priceLineVisible: false,
+            lastValueVisible: false,
+            priceFormat: { type: 'price', precision, minMove },
+          });
+          ema50Series = mainChart.addLineSeries({
+            color: '#A78BFA',
+            lineWidth: 2,
+            priceLineVisible: false,
+            lastValueVisible: false,
+            priceFormat: { type: 'price', precision, minMove },
+          });
 
           new ResizeObserver((entries) => {
             for (const e of entries) {
@@ -1750,13 +1777,15 @@
               subChart.timeScale().setVisibleLogicalRange({ from: Math.max(0, series.rsi14.length - 85), to: series.rsi14.length + 3 });
             }
           } else {
+            const mPrec = getDecimals(symbol);
+            const mMin = symbol === 'BTCUSDT' ? 0.01 : 0.000000001;
             const hist = subChart.addHistogramSeries({
-              priceFormat: { type: 'price', precision: symbol === 'BTCUSDT' ? 2 : 7, minMove: symbol === 'BTCUSDT' ? 0.01 : 0.0000001 },
+              priceFormat: { type: 'price', precision: mPrec, minMove: mMin },
             });
             hist.setData(series.macd.map((p) => ({ time: p.time, value: p.histogram, color: p.histogram >= 0 ? 'rgba(16,185,129,0.65)' : 'rgba(239,68,68,0.65)' })));
-            const macdL = subChart.addLineSeries({ color: '#38BDF8', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+            const macdL = subChart.addLineSeries({ color: '#38BDF8', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'price', precision: mPrec, minMove: mMin } });
             macdL.setData(series.macd.map((p) => ({ time: p.time, value: p.macd })));
-            const sigL = subChart.addLineSeries({ color: '#F59E0B', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+            const sigL = subChart.addLineSeries({ color: '#F59E0B', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'price', precision: mPrec, minMove: mMin } });
             sigL.setData(series.macd.map((p) => ({ time: p.time, value: p.signal })));
             if (series.macd.length > 20) {
               subChart.timeScale().setVisibleLogicalRange({ from: Math.max(0, series.macd.length - 85), to: series.macd.length + 3 });
@@ -1767,7 +1796,7 @@
         // ===== UI আপডেট =====
         function renderUI() {
           if (!state.market || !state.analysis) return;
-          const { btcTicker, pepe1000Ticker, pepeSpotTicker, ticker, klines, fetchedAt } = state.market;
+          const { btcTicker, pepeTicker, ticker, klines, fetchedAt } = state.market;
           const an = state.analysis;
           const sym = state.activeCoin;
 
@@ -1776,13 +1805,13 @@
           $('quick-btc-change').textContent = formatSignedPct(btcTicker.priceChangePercent);
           $('quick-btc-change').className = `quick-change ${btcTicker.priceChangePercent >= 0 ? 'text-emerald' : 'text-rose'}`;
 
-          $('quick-pepe-price').textContent = `$${formatPrice(pepe1000Ticker.lastPrice, '1000PEPEUSDT')}`;
-          $('quick-pepe-change').textContent = formatSignedPct(pepe1000Ticker.priceChangePercent);
-          $('quick-pepe-change').className = `quick-change ${pepe1000Ticker.priceChangePercent >= 0 ? 'text-emerald' : 'text-rose'}`;
+          $('quick-pepe-price').textContent = `$${formatPrice(pepeTicker.lastPrice, 'PEPEUSDT')}`;
+          $('quick-pepe-change').textContent = formatSignedPct(pepeTicker.priceChangePercent);
+          $('quick-pepe-change').className = `quick-change ${pepeTicker.priceChangePercent >= 0 ? 'text-emerald' : 'text-rose'}`;
 
-          // রিস্ক ব্যানার
+          // রিস্ক ব্যানার (PEPE পেজে Bitcoin মার্কেটের অবস্থা ও ঠিক একই সিগন্যাল)
           const riskBox = $('btc-risk-banner');
-          if (sym === '1000PEPEUSDT' || state.btcRisk.isWeak) {
+          if (sym === 'PEPEUSDT' || state.btcRisk.isWeak) {
             riskBox.classList.remove('hidden', 'weak', 'high');
             if (state.btcRisk.severity === 'high') riskBox.classList.add('high');
             else if (state.btcRisk.isWeak) riskBox.classList.add('weak');
@@ -1794,9 +1823,10 @@
                   ? 'সতর্কবার্তা: Bitcoin দুর্বল থাকায় PEPE ট্রেডে বাড়তি ঝুঁকি রয়েছে'
                   : 'Bitcoin মার্কেট তুলনামূলক স্থিতিশীল';
 
+            const tfLabel = TF_NAMES_BN[state.timeframe];
             const detail = state.btcRisk.isWeak
-              ? 'Bitcoin পড়লে PEPE দ্রুত নিচে নামতে পারে। তাই ছোট পজিশন এবং কঠোর Stop Loss ব্যবহার করুন।'
-              : `BTC: $${formatPrice(state.btcRisk.btcPrice, 'BTCUSDT')} (${formatSignedPct(state.btcRisk.btcChange)}) · RSI: ${state.btcRisk.btcRsi.toFixed(1)} · সিগন্যাল: ${state.btcRisk.btcSignal}`;
+              ? `Bitcoin (${tfLabel} সিগন্যাল: ${state.btcRisk.btcSignal}) পড়লে PEPE দ্রুত নিচে নামতে পারে। তাই ছোট পজিশন এবং কঠোর Stop Loss ব্যবহার করুন।`
+              : `BTC (${tfLabel}): $${formatPrice(state.btcRisk.btcPrice, 'BTCUSDT')} (${formatSignedPct(state.btcRisk.btcChange)}) · RSI: ${state.btcRisk.btcRsi.toFixed(1)} · সিগন্যাল: ${state.btcRisk.btcSignal}`;
 
             riskBox.innerHTML = `<h3>${title}</h3><p>${detail}</p>${
               state.btcRisk.reasons.length
@@ -1808,16 +1838,9 @@
           }
 
           // হিরো সেকশন
-          $('hero-market-tag').textContent = sym === 'BTCUSDT' ? 'Binance Spot মার্কেট' : '1000PEPEUSDT (Spot PEPE স্কেল)';
+          $('hero-market-tag').textContent = 'Binance Spot মার্কেট';
           $('hero-updated-at').textContent = `সর্বশেষ আপডেট: ${formatTimeBn(fetchedAt)}`;
-          $('hero-coin-title').textContent = sym === 'BTCUSDT' ? 'Bitcoin (BTCUSDT)' : 'PEPE (1000PEPEUSDT)';
-          const spotRef = $('hero-spot-pepe-ref');
-          if (sym === '1000PEPEUSDT') {
-            spotRef.textContent = `Spot PEPEUSDT: $${formatPrice(pepeSpotTicker.lastPrice, 'PEPEUSDT')}`;
-            spotRef.classList.remove('hidden');
-          } else {
-            spotRef.classList.add('hidden');
-          }
+          $('hero-coin-title').textContent = sym === 'BTCUSDT' ? 'Bitcoin (BTCUSDT)' : 'PEPE (PEPEUSDT)';
 
           const pos = ticker.priceChangePercent >= 0;
           $('kpi-price').textContent = `$${formatPrice(ticker.lastPrice, sym)}`;
@@ -1851,10 +1874,22 @@
           $('signal-code').textContent = an.signal;
           $('signal-label-bn').textContent =
             an.signal === 'BUY' ? 'BUY — কেনার অনুকূল সংকেত' : an.signal === 'SELL' ? 'SELL — বিক্রি / সতর্ক সংকেত' : 'WAIT — এখনই অপেক্ষা করুন';
-          $('signal-confidence').textContent = `${an.confidence}%`;
+
+          const confValEl = $('signal-confidence');
+          const confTrackEl = $('conf-bar-track');
           const cBar = $('signal-confidence-bar');
-          cBar.style.width = `${an.confidence}%`;
-          cBar.style.background = an.signal === 'BUY' ? '#10B981' : an.signal === 'SELL' ? '#EF4444' : '#F59E0B';
+
+          if (an.signal === 'WAIT') {
+            confValEl.textContent = 'সংকেত স্পষ্ট নয়';
+            confValEl.classList.remove('mono-num');
+            confTrackEl.classList.add('hidden');
+          } else {
+            confValEl.textContent = `${an.confidence}%`;
+            confValEl.classList.add('mono-num');
+            confTrackEl.classList.remove('hidden');
+            cBar.style.width = `${an.confidence}%`;
+            cBar.style.background = an.signal === 'BUY' ? '#10B981' : '#EF4444';
+          }
 
           $('signal-headline').textContent = an.headlineBn;
           $('signal-summary-text').textContent = an.summaryBn;
@@ -1932,9 +1967,7 @@
           $('res-qty').textContent =
             state.calcCoin === 'BTCUSDT'
               ? `${qty.toFixed(6)} BTC`
-              : state.calcCoin === 'PEPEUSDT'
-                ? `${Math.round(qty).toLocaleString('en-US')} PEPE`
-                : `${qty.toFixed(2)} (1000PEPE)`;
+              : `${Math.round(qty).toLocaleString('en-US')} PEPE`;
           $('res-buy-fee').textContent = `-${formatUsd(buyFee)}`;
           $('res-sell-fee').textContent = `-${formatUsd(sellFee)}`;
           $('res-total-fee').textContent = `-${formatUsd(totalFee)}`;
@@ -1945,23 +1978,16 @@
         function fillCalcPrices(useSignal) {
           if (!state.market || !state.analysis) return;
           const c = state.calcCoin;
-          const dec = c === 'BTCUSDT' ? 2 : c === 'PEPEUSDT' ? 8 : 7;
+          const dec = getDecimals(c);
           let buy = 0;
           let sell = 0;
 
           if (useSignal) {
-            const baseEntry = state.analysis.tradeSetup.entryIdeal;
-            const baseTp = state.analysis.tradeSetup.tp1;
-            const scale = c === 'PEPEUSDT' && state.activeCoin === '1000PEPEUSDT' ? 0.001 : 1;
-            buy = baseEntry * scale;
-            sell = baseTp * scale;
+            const targetAn = c === state.activeCoin ? state.analysis : state.btcAnalysis;
+            buy = targetAn.tradeSetup.entryIdeal;
+            sell = targetAn.tradeSetup.tp1;
           } else {
-            const live =
-              c === 'BTCUSDT'
-                ? state.market.btcTicker.lastPrice
-                : c === 'PEPEUSDT'
-                  ? state.market.pepeSpotTicker.lastPrice
-                  : state.market.pepe1000Ticker.lastPrice;
+            const live = c === 'BTCUSDT' ? state.market.btcTicker.lastPrice : state.market.pepeTicker.lastPrice;
             buy = live;
             sell = live * 1.03;
           }
@@ -1985,8 +2011,12 @@
             if (seq !== state.requestSeq) return;
 
             state.market = data;
-            state.analysis = analyzeSignal(data.klines, data.ticker, state.activeCoin, state.timeframe);
-            state.btcRisk = assessBtcRisk(data.btcKlines, data.btcTicker, state.timeframe);
+            state.btcAnalysis = analyzeSignal(data.btcKlines, data.btcTicker, 'BTCUSDT', state.timeframe);
+            state.analysis =
+              state.activeCoin === 'BTCUSDT'
+                ? state.btcAnalysis
+                : analyzeSignal(data.pepeKlines, data.pepeTicker, 'PEPEUSDT', state.timeframe);
+            state.btcRisk = assessBtcRiskFromAnalysis(state.btcAnalysis, data.btcTicker);
             state.secondsLeft = AUTO_REFRESH_SECONDS;
 
             $('loading-box').classList.add('hidden');
@@ -1996,6 +2026,7 @@
           } catch (err) {
             if (seq !== state.requestSeq) return;
             state.market = null;
+            state.btcAnalysis = null;
             state.analysis = null;
             $('loading-box').classList.add('hidden');
             $('dashboard-content').classList.add('hidden');
@@ -2017,7 +2048,7 @@
           document.querySelectorAll('[data-coin-switch]').forEach((el) => el.classList.toggle('active', el.dataset.coinSwitch === coin));
           document.querySelectorAll('[data-calc-coin]').forEach((el) => el.classList.toggle('active-amber', el.dataset.calcCoin === coin));
           $('btc-active-tag').textContent = coin === 'BTCUSDT' ? '· সক্রিয়' : '';
-          $('pepe-active-tag').textContent = coin === '1000PEPEUSDT' ? '· সক্রিয়' : '';
+          $('pepe-active-tag').textContent = coin === 'PEPEUSDT' ? '· সক্রিয়' : '';
           $('calc-buy').value = '';
           loadMarket(false);
         }
